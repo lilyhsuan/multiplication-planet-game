@@ -3,35 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#263a35">
-  <meta name="description" content="走進故宮修復室，體驗足夠好與金繼之美。">
+  <meta name="theme-color" content="#76202b">
+  <meta name="description" content="奉旨走進宮廷修復司，修補故宮文物，體驗足夠好與金繼之美。">
   <title>故宮不完美修復師｜一場關於足夠好的修復</title>
   <style>
     :root {
       color-scheme: light;
       font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-      color: #292f2b;
-      background: #f4efe5;
-      --ink: #292f2b;
-      --muted: #77766e;
-      --jade: #315f56;
-      --jade-dark: #244941;
-      --jade-pale: #e6eee8;
-      --gold: #b68b42;
+      color: #392a22;
+      background: #f3ead9;
+      --ink: #392a22;
+      --muted: #76675b;
+      --cinnabar: #8b2832;
+      --cinnabar-dark: #5b1823;
+      --cinnabar-pale: #f6e7e1;
+      --gold: #c19a4c;
       --gold-pale: #f4e8c9;
-      --paper: #fffdf8;
-      --line: #e4dccd;
-      --rust: #9b6252;
-      --shadow: 0 24px 70px #2d38251a;
+      --paper: #fff9ee;
+      --line: #dfcfb2;
+      --rust: #8f4031;
+      --shadow: 0 24px 70px #4b281d20;
     }
     * { box-sizing: border-box; }
     body {
       min-height: 100vh;
       margin: 0;
       background:
-        radial-gradient(ellipse at 12% 8%, #e2eadb 0, transparent 26rem),
-        radial-gradient(ellipse at 95% 90%, #eee1c5 0, transparent 28rem),
-        #f4efe5;
+        linear-gradient(180deg, #76202b 0 8px, #c5a357 8px 10px, transparent 10px),
+        radial-gradient(ellipse at 12% 8%, #eee1c5 0, transparent 26rem),
+        radial-gradient(ellipse at 95% 90%, #ead8b4 0, transparent 28rem),
+        repeating-linear-gradient(135deg, #9a6d2d09 0 1px, transparent 1px 22px),
+        #f3ead9;
     }
     button { font: inherit; }
     .topbar {
@@ -41,21 +43,22 @@
       align-items: center;
       justify-content: space-between;
       margin: auto;
-      border-bottom: 1px solid #dcd5c7;
+      border-bottom: 1px solid #c5a357;
+      box-shadow: 0 1px 0 #fff9e8;
     }
-    .brand { display: flex; align-items: center; gap: 12px; color: var(--jade-dark); font-weight: 900; letter-spacing: .04em; }
-    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #b68b4266; border-radius: 50%; color: var(--gold); background: #fffaf0; font-family: Georgia, serif; font-size: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--cinnabar-dark); font-weight: 900; letter-spacing: .08em; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border: 2px solid #c19a4c; border-radius: 4px; color: #f3dfaa; background: var(--cinnabar); box-shadow: inset 0 0 0 2px #8b2832; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: 18px; }
     .top-actions { display: flex; align-items: center; gap: 15px; }
     .top-note { color: var(--muted); font-size: 12px; }
-    .reset-button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: #62665f; background: #fffdf8aa; cursor: pointer; font-size: 12px; }
-    .reset-button:hover { border-color: #b6a98d; background: #fffdf8; }
+    .reset-button { padding: 8px 12px; border: 1px solid #c8aa70; border-radius: 5px; color: var(--cinnabar-dark); background: #fff9ee; cursor: pointer; font-size: 12px; }
+    .reset-button:hover { border-color: var(--cinnabar); background: #fffdf8; }
     main { width: min(1120px, calc(100% - 40px)); margin: auto; padding: 36px 0 64px; }
     .screen[hidden] { display: none !important; }
     .screen { animation: rise .38s ease both; }
     @keyframes rise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
-    .eyebrow { color: #8c7142; font-size: 12px; font-weight: 900; letter-spacing: .17em; text-transform: uppercase; }
+    .eyebrow { color: #963d31; font-size: 12px; font-weight: 900; letter-spacing: .17em; }
     h1, h2, h3, p { margin-top: 0; }
-    h1 { margin-bottom: 15px; color: #263a35; font-size: clamp(34px, 5vw, 58px); letter-spacing: .02em; line-height: 1.18; }
+    h1 { margin-bottom: 15px; color: #4d2522; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: clamp(34px, 5vw, 58px); letter-spacing: .04em; line-height: 1.25; }
     .lead { max-width: 620px; color: #696d65; font-size: 17px; line-height: 1.85; }
     .primary, .secondary, .soft-button, .choice {
       display: inline-flex;
@@ -70,89 +73,89 @@
       font-weight: 850;
       transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
     }
-    .primary { color: #fffdf7; background: var(--jade); box-shadow: 0 5px 0 #21463e; }
-    .primary:hover { transform: translateY(-2px); background: #3a7166; box-shadow: 0 7px 0 #21463e; }
-    .secondary { border: 1px solid #c6b994; color: #5c4a2d; background: #fbf3df; }
-    .secondary:hover { background: #f6e8c3; }
-    .soft-button { border: 1px solid #d8d3c6; color: #4e5b54; background: #fffdf8; }
-    .soft-button:hover { border-color: #a9b9aa; background: #f2f7f1; }
+    .primary { color: #fff8e9; background: var(--cinnabar); box-shadow: 0 5px 0 #581821; }
+    .primary:hover { transform: translateY(-2px); background: #a1373c; box-shadow: 0 7px 0 #581821; }
+    .secondary { border: 1px solid #c8a45c; color: #6b321f; background: #f8eccd; }
+    .secondary:hover { background: #f2dfae; }
+    .soft-button { border: 1px solid #cfb77f; color: #65362d; background: #fff9ed; }
+    .soft-button:hover { border-color: var(--cinnabar); background: #fbefdf; }
     button:focus-visible { outline: 3px solid #d6a648; outline-offset: 3px; }
     .welcome-grid { display: grid; min-height: 600px; grid-template-columns: 1.03fr .97fr; align-items: center; gap: clamp(30px, 6vw, 80px); }
     .welcome-copy { padding: 28px 0; }
     .welcome-copy .lead { margin-bottom: 25px; }
     .welcome-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; color: #74766e; font-size: 12px; }
-    .welcome-meta span { padding: 7px 11px; border: 1px solid #ddd5c6; border-radius: 999px; background: #fffaf1a8; }
-    .hero-art { position: relative; display: grid; min-height: 450px; place-items: center; overflow: hidden; border: 1px solid #e5d9c1; border-radius: 34px; background: linear-gradient(145deg, #e9eee4, #f8f0dc 72%, #e5e9dd); box-shadow: var(--shadow); }
-    .hero-art::before, .hero-art::after { position: absolute; width: 360px; height: 360px; border: 1px solid #b18d4c26; border-radius: 50%; content: ""; }
-    .hero-art::after { width: 290px; height: 290px; }
-    .hero-caption { position: absolute; right: 25px; bottom: 22px; color: #747469; font-family: Georgia, serif; font-size: 12px; letter-spacing: .13em; }
+    .welcome-meta span { padding: 7px 11px; border: 1px solid #cfb77f; border-radius: 4px; background: #fff8e9c9; }
+    .hero-art { position: relative; display: grid; min-height: 450px; place-items: center; overflow: hidden; border: 4px double #a8823e; border-radius: 8px; background: linear-gradient(145deg, #efe2c4, #fbf3df 72%, #e6d2aa); box-shadow: var(--shadow), inset 0 0 0 9px #fff8e5; }
+    .hero-art::before { position: absolute; inset: 18px; border: 1px solid #b18d4c70; border-radius: 3px; background: repeating-linear-gradient(90deg, transparent 0 43px, #9b713d15 44px 46px), repeating-linear-gradient(0deg, transparent 0 43px, #9b713d15 44px 46px); content: ""; }
+    .hero-art::after { position: absolute; width: 220px; height: 220px; border: 2px solid #bd9a5455; border-radius: 50%; box-shadow: 0 0 0 10px #bd9a5412, 0 0 0 22px #bd9a540a; content: ""; }
+    .hero-caption { position: absolute; right: 25px; bottom: 22px; color: #822c32; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: 12px; letter-spacing: .13em; }
     .hero-bowl { position: relative; z-index: 1; width: min(76%, 360px); filter: drop-shadow(0 24px 18px #43544b27); }
-    .section-card { border: 1px solid #e2dacb; border-radius: 28px; background: #fffdf8ed; box-shadow: var(--shadow); }
+    .section-card { border: 1px solid #c8aa70; border-radius: 10px; background: #fff9eeed; box-shadow: var(--shadow), inset 0 0 0 5px #f4ead5; }
     .quiz-card { width: min(770px, 100%); margin: 40px auto; padding: clamp(25px, 5vw, 48px); }
     .step-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 12px; color: #787970; font-size: 13px; }
-    .step-track, .progress-track { height: 8px; overflow: hidden; border-radius: 99px; background: #e9e4d9; }
-    .step-fill, .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #628a70, #c39a4e); transition: width .35s ease; }
-    .quiz-card h2 { margin: 30px 0 9px; color: #273d36; font-size: clamp(24px, 4vw, 34px); line-height: 1.35; }
+    .step-track, .progress-track { height: 8px; overflow: hidden; border-radius: 2px; background: #e9ddc3; }
+    .step-fill, .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9b3036, #d0ad5d); transition: width .35s ease; }
+    .quiz-card h2 { margin: 30px 0 9px; color: #552923; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: clamp(24px, 4vw, 34px); line-height: 1.4; }
     .quiz-hint { margin-bottom: 24px; color: var(--muted); line-height: 1.7; }
     .choices { display: grid; gap: 11px; }
-    .choice { width: 100%; justify-content: flex-start; padding: 15px 18px; border: 1px solid #e3ddcf; color: #3d453f; background: #fffefb; text-align: left; line-height: 1.55; }
-    .choice:hover { transform: translateX(3px); border-color: #9aae9c; background: #f2f6f0; }
-    .choice-mark { display: grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #557262; background: #e8efe8; font-size: 12px; }
+    .choice { width: 100%; justify-content: flex-start; padding: 15px 18px; border: 1px solid #e2d4b8; border-radius: 5px; color: #46362d; background: #fffdf8; text-align: left; line-height: 1.55; }
+    .choice:hover { transform: translateX(3px); border-color: #b88b4b; background: #fbf2df; }
+    .choice-mark { display: grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border: 1px solid #caad6b; border-radius: 3px; color: #fff5dc; background: #8b2832; font-size: 12px; }
     .quiet-note { margin: 20px 0 0; color: #8a887f; font-size: 12px; line-height: 1.65; }
     .reveal-card { display: grid; min-height: 520px; grid-template-columns: 1fr .8fr; align-items: center; gap: 45px; padding: clamp(28px, 6vw, 65px); }
-    .reveal-card h2 { margin: 12px 0 10px; color: #2b493e; font-size: clamp(32px, 4vw, 45px); }
+    .reveal-card h2 { margin: 12px 0 10px; color: #72282d; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: clamp(32px, 4vw, 45px); }
     .reveal-card p { color: #6c7068; line-height: 1.85; }
-    .artifact-stamp { display: grid; width: 100%; aspect-ratio: 1; place-items: center; border: 1px solid #d9c99f; border-radius: 50%; color: #897140; background: radial-gradient(circle, #fff9e9 0 53%, #f5ead0 54% 55%, #faf5e8 56%); text-align: center; }
+    .artifact-stamp { display: grid; width: 100%; aspect-ratio: 1; place-items: center; border: 2px solid #bd9a54; border-radius: 50%; color: #812b32; background: radial-gradient(circle, #fff8e6 0 53%, #c7a562 54% 55%, #f7edda 56%); box-shadow: 0 0 0 8px #c2a15a1c; text-align: center; }
     .artifact-stamp strong { display: block; max-width: 200px; padding: 20px; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: 22px; line-height: 1.65; }
     .artifact-stamp span { display: block; color: #9a8a67; font-size: 11px; letter-spacing: .18em; }
     .workshop-head { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 22px; }
     .workshop-head h1 { margin: 8px 0 5px; font-size: clamp(29px, 4vw, 42px); }
     .workshop-head p { margin: 0; color: #77776d; }
-    .role-badge { padding: 10px 14px; border: 1px solid #d6c89e; border-radius: 999px; color: #765d2e; background: #fbf3de; font-weight: 800; white-space: nowrap; }
-    .progress-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; margin-bottom: 19px; padding: 16px 19px; border: 1px solid #e3dac8; border-radius: 17px; background: #fffdf7c9; }
-    .progress-number { min-width: 58px; color: var(--jade-dark); font-family: Georgia, serif; font-size: 27px; font-weight: 800; }
+    .role-badge { padding: 10px 14px; border: 1px solid #c4a35e; border-radius: 5px; color: #76242d; background: #f7ebd2; font-weight: 800; white-space: nowrap; }
+    .progress-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; margin-bottom: 19px; padding: 16px 19px; border: 1px solid #cdb77e; border-radius: 7px; background: #fff9eddf; }
+    .progress-number { min-width: 58px; color: var(--cinnabar-dark); font-family: Georgia, serif; font-size: 27px; font-weight: 800; }
     .progress-copy { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; color: #77776e; font-size: 12px; }
     .progress-track { height: 10px; }
     .micro-label { color: #8a887f; font-size: 12px; white-space: nowrap; }
     .workshop-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(285px, .75fr); gap: 19px; align-items: stretch; }
-    .canvas-card { overflow: hidden; padding: 14px; border: 1px solid #ddd4c2; border-radius: 23px; background: #fffdf8; box-shadow: 0 18px 50px #2d382513; }
+    .canvas-card { overflow: hidden; padding: 14px; border: 1px solid #cbb47b; border-radius: 8px; background: #fff9ed; box-shadow: 0 18px 50px #4b281d15; }
     .canvas-label { display: flex; justify-content: space-between; gap: 10px; margin: 1px 4px 11px; color: #858176; font-size: 11px; letter-spacing: .08em; }
     canvas { display: block; width: 100%; height: auto; touch-action: manipulation; }
-    #workshop-canvas { overflow: hidden; border: 1px solid #e0d5be; border-radius: 15px; background: #f4eddd; cursor: crosshair; }
+    #workshop-canvas { overflow: hidden; border: 2px solid #b79554; border-radius: 4px; background: #f4e7cc; cursor: crosshair; }
     .canvas-tip { margin: 10px 4px 1px; color: #858176; font-size: 12px; line-height: 1.6; }
-    .guide-card { display: flex; flex-direction: column; padding: 23px; border: 1px solid #d7e0d7; border-radius: 23px; background: linear-gradient(155deg, #f9fbf5, #edf2e8); }
+    .guide-card { display: flex; flex-direction: column; padding: 23px; border: 1px solid #cbb47b; border-radius: 8px; background: linear-gradient(155deg, #fff9ea, #f2e4cd); }
     .sprite-row { display: flex; align-items: center; gap: 12px; margin-bottom: 17px; }
     .sprite { display: grid; width: 48px; height: 48px; flex: 0 0 auto; place-items: center; border: 1px solid #e6c77d; border-radius: 50%; color: #915f2b; background: radial-gradient(circle at 40% 35%, #fff4bd, #ecae4c 70%, #c87a38); box-shadow: 0 0 25px #dca65342; font-size: 22px; }
-    .sprite-row strong { display: block; color: #365449; font-size: 14px; }
+    .sprite-row strong { display: block; color: #76242d; font-size: 14px; }
     .sprite-row small { color: #85877b; font-size: 11px; }
-    .speech { min-height: 92px; margin: 0 0 16px; padding: 15px; border: 1px solid #dce4d8; border-radius: 15px 15px 15px 4px; color: #59685c; background: #fffdf8; font-size: 14px; line-height: 1.75; }
-    .guide-title { margin: 3px 0 8px; color: #2d473d; font-size: 14px; }
+    .speech { min-height: 92px; margin: 0 0 16px; padding: 15px; border: 1px solid #dac89c; border-radius: 4px 12px 12px 4px; color: #675347; background: #fffaf0; font-size: 14px; line-height: 1.75; }
+    .guide-title { margin: 3px 0 8px; color: #742b30; font-size: 14px; }
     .guide-text { margin: 0 0 17px; color: #777a70; font-size: 12px; line-height: 1.8; }
     .work-actions { display: grid; gap: 9px; margin-top: auto; }
     .work-actions button { width: 100%; min-height: 45px; padding: 10px 12px; font-size: 13px; }
     .work-actions button[hidden] { display: none; }
     .status-line { min-height: 21px; margin: 12px 0 0; color: #7a725f; font-size: 12px; line-height: 1.55; }
-    .precision .canvas-card { background: #f8f9f4; }
-    .precision #workshop-canvas { border-color: #c7cdbf; }
+    .precision .canvas-card { background: #f8f0e2; }
+    .precision #workshop-canvas { border-color: #aa8b53; }
     .repair-layout { display: grid; grid-template-columns: 1.35fr .8fr; align-items: center; gap: 38px; margin-top: 23px; }
     .repair-copy { padding: 14px 0; }
     .repair-copy h1 { margin: 9px 0 12px; font-size: clamp(31px, 4vw, 46px); }
     .repair-copy p { color: #6b6d65; line-height: 1.85; }
-    .repair-canvas-card { padding: 14px; border: 1px solid #deceb0; border-radius: 24px; background: #fffdf8; box-shadow: var(--shadow); }
-    #repair-canvas { border: 1px solid #e0d5be; border-radius: 15px; background: #f4eddd; cursor: crosshair; touch-action: none; }
+    .repair-canvas-card { padding: 14px; border: 1px solid #cbb47b; border-radius: 8px; background: #fff9ed; box-shadow: var(--shadow); }
+    #repair-canvas { border: 2px solid #b79554; border-radius: 4px; background: #f4e7cc; cursor: crosshair; touch-action: none; }
     .brush-note { margin: 10px 3px 0; color: #827761; font-size: 12px; line-height: 1.65; }
     .repair-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 19px; }
     .ending-card { display: grid; min-height: 560px; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 45px; padding: clamp(26px, 5vw, 55px); }
-    .ending-seal { display: grid; width: min(100%, 300px); aspect-ratio: 1; place-items: center; margin: auto; border: 1px solid #cfb977; border-radius: 50%; color: #806a3b; background: radial-gradient(circle, #fff9e8 0 63%, #efe0b9 64% 65%, #f9f2e2 66%); text-align: center; }
+    .ending-seal { display: grid; width: min(100%, 300px); aspect-ratio: 1; place-items: center; margin: auto; border: 3px double #b48e45; border-radius: 8px; color: #76242d; background: repeating-linear-gradient(45deg, #fff8e8 0 13px, #f9f0dd 13px 26px); box-shadow: inset 0 0 0 10px #f3e7cf; text-align: center; }
     .ending-seal strong { display: block; max-width: 190px; padding: 25px; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: 24px; line-height: 1.7; }
-    .ending-copy h2 { margin: 10px 0; color: #2c493e; font-size: clamp(31px, 4vw, 43px); }
+    .ending-copy h2 { margin: 10px 0; color: #76242d; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: clamp(31px, 4vw, 43px); }
     .ending-copy p { color: #6d7068; line-height: 1.85; }
     .reflection-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 21px 0; }
-    .reflection-stat { padding: 12px; border: 1px solid #e5dece; border-radius: 13px; background: #fbf8f0; }
+    .reflection-stat { padding: 12px; border: 1px solid #e0d2b4; border-radius: 5px; background: #fffaf0; }
     .reflection-stat span { display: block; margin-bottom: 4px; color: #89867c; font-size: 10px; }
-    .reflection-stat strong { color: #405e50; font-size: 15px; }
-    .fact-card { margin: 17px 0 22px; padding: 15px 17px; border-left: 3px solid #bc9850; border-radius: 0 12px 12px 0; color: #68665d; background: #f5efdf; font-size: 12px; line-height: 1.75; }
-    .fact-card strong { display: block; margin-bottom: 4px; color: #635333; }
+    .reflection-stat strong { color: #76242d; font-size: 15px; }
+    .fact-card { margin: 17px 0 22px; padding: 15px 17px; border-left: 3px solid #9b3036; border-radius: 0 5px 5px 0; color: #686057; background: #f5ead2; font-size: 12px; line-height: 1.75; }
+    .fact-card strong { display: block; margin-bottom: 4px; color: #76242d; }
     .ending-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .footer-note { margin: 28px auto 0; color: #928e82; font-size: 11px; text-align: center; }
     @media (max-width: 760px) {
@@ -163,8 +166,7 @@
       .welcome-grid { gap: 20px; }
       .welcome-copy { padding: 12px 0 0; }
       .hero-art { min-height: 310px; border-radius: 25px; }
-      .hero-art::before { width: 280px; height: 280px; }
-      .hero-art::after { width: 220px; height: 220px; }
+      .hero-art::after { width: 170px; height: 170px; }
       .hero-bowl { width: min(68%, 270px); }
       .reveal-card { gap: 25px; }
       .artifact-stamp { width: min(72%, 270px); justify-self: center; }
@@ -191,15 +193,15 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">宮</span><span>故宮修復室</span></div>
-    <div class="top-actions"><span class="top-note">一場關於「足夠好」的修復練習</span><button class="reset-button" id="reset-button" type="button">重新開始</button></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">宮</span><span>大內修復司</span></div>
+    <div class="top-actions"><span class="top-note">奉旨修器・亦可適時收工</span><button class="reset-button" id="reset-button" type="button">重新開始</button></div>
   </header>
 
   <main>
     <section class="screen" id="welcome-screen">
       <div class="welcome-grid">
         <div class="welcome-copy">
-          <div class="eyebrow">A small practice in letting go</div>
+          <div class="eyebrow">大內修復司・奉旨修器</div>
           <h1>故宮不完美<br>修復師</h1>
           <p class="lead">文物不必毫無瑕疵，才值得被珍藏。走進修復室，試著在「已經很好」的時候停下來；如果留下裂痕，就用金漆讓它成為故事的一部分。</p>
           <button class="primary" id="start-button" type="button">走進修復室 <span aria-hidden="true">→</span></button>
@@ -211,15 +213,19 @@
               <linearGradient id="bowlFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dce9de"/><stop offset=".52" stop-color="#a9c8ba"/><stop offset="1" stop-color="#789c8b"/></linearGradient>
               <linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d58a"/><stop offset="1" stop-color="#a97727"/></linearGradient>
             </defs>
-            <ellipse cx="200" cy="269" rx="133" ry="19" fill="#61786d" opacity=".13"/>
-            <path d="M77 105 Q200 54 323 105 L295 222 Q276 280 200 287 Q124 280 105 222Z" fill="url(#bowlFill)" stroke="#658576" stroke-width="4"/>
-            <ellipse cx="200" cy="106" rx="123" ry="28" fill="#e6eee2" stroke="#658576" stroke-width="4"/>
-            <ellipse cx="200" cy="106" rx="98" ry="17" fill="#99b9aa" opacity=".7"/>
+            <ellipse cx="200" cy="269" rx="133" ry="19" fill="#55362c" opacity=".15"/>
+            <path d="M44 102 Q106 91 200 37 Q294 91 356 102 L342 115 Q270 98 200 58 Q130 98 58 115Z" fill="#8b2832" stroke="#c19a4c" stroke-width="4"/>
+            <path d="M64 111 Q200 80 336 111 L328 121 Q200 94 72 121Z" fill="#70212a" stroke="#c19a4c" stroke-width="2"/>
+            <path d="M91 119 L91 165 M309 119 L309 165 M126 112 L126 161 M274 112 L274 161" stroke="#8b2832" stroke-width="8"/>
+            <path d="M77 158 Q200 145 323 158" fill="none" stroke="#c19a4c" stroke-width="3"/>
+            <path d="M77 105 Q200 54 323 105 L295 222 Q276 280 200 287 Q124 280 105 222Z" fill="url(#bowlFill)" stroke="#796f5d" stroke-width="4"/>
+            <ellipse cx="200" cy="106" rx="123" ry="28" fill="#f2eddb" stroke="#796f5d" stroke-width="4"/>
+            <ellipse cx="200" cy="106" rx="98" ry="17" fill="#b3c3ae" opacity=".8"/>
             <path d="M190 91 L205 119 L188 145 L211 166 L191 197 L212 218 L196 251" fill="none" stroke="url(#goldFill)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M205 119 L232 132 L225 153" fill="none" stroke="url(#goldFill)" stroke-width="5" stroke-linecap="round"/>
-            <path d="M83 109 Q200 138 317 108" fill="none" stroke="#f5f6e9" stroke-width="3" opacity=".8"/>
-            <path d="M119 220 Q200 258 282 221" fill="none" stroke="#e5eee1" stroke-width="3" opacity=".6"/>
-            <ellipse cx="200" cy="282" rx="34" ry="7" fill="#789889" stroke="#648171" stroke-width="3"/>
+            <path d="M83 109 Q200 138 317 108" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".9"/>
+            <path d="M119 220 Q200 258 282 221" fill="none" stroke="#edf1df" stroke-width="3" opacity=".7"/>
+            <ellipse cx="200" cy="282" rx="34" ry="7" fill="#91a28d" stroke="#736c5c" stroke-width="3"/>
           </svg>
           <span class="hero-caption">REPAIR · REST · REIMAGINE</span>
         </div>
@@ -481,12 +487,14 @@
     function drawArtifact(ctx) {
       ctx.clearRect(0, 0, 600, 420);
       const bg = ctx.createLinearGradient(0, 0, 600, 420);
-      bg.addColorStop(0, '#f7f2e6'); bg.addColorStop(1, '#eee6d3');
+      bg.addColorStop(0, '#f8f1df'); bg.addColorStop(1, '#e8d8b8');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, 600, 420);
-      ctx.strokeStyle = '#cfc09e55'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(15, 15, 570, 390, 18); ctx.stroke();
-      ctx.fillStyle = '#95886e'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText('PALACE RESTORATION STUDIO', 300, 385);
+      ctx.strokeStyle = '#ad874855'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(15, 15, 570, 390, 6); ctx.stroke();
+      ctx.strokeStyle = '#ad874822'; ctx.lineWidth = 1;
+      for (let x = 35; x < 580; x += 36) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 40); ctx.stroke(); }
+      ctx.fillStyle = '#842b32'; ctx.font = 'bold 12px serif'; ctx.textAlign = 'center';
+      ctx.fillText('大內修復司・文物修復台', 300, 385);
       const art = state.profile.art;
       if (art === 'bowl') {
         ctx.fillStyle = '#91b1a2'; ctx.strokeStyle = '#5e7e71'; ctx.lineWidth = 4;
@@ -538,9 +546,9 @@
           ctx.fillStyle = '#d2aa5e'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
         } else {
           const late = i >= 8; const r = late ? 11 : 17;
-          ctx.fillStyle = late ? '#bb915052' : '#66927a55'; ctx.beginPath(); ctx.arc(x, y, r + 8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = late ? '#b88b43' : '#557d67'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff8e8'; ctx.beginPath(); ctx.arc(x - 3, y - 3, Math.max(2, r / 4), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = late ? '#bb915052' : '#8b283255'; ctx.beginPath(); ctx.arc(x, y, r + 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = late ? '#b88b43' : '#8b2832'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff5de'; ctx.beginPath(); ctx.arc(x - 3, y - 3, Math.max(2, r / 4), 0, Math.PI * 2); ctx.fill();
         }
       }
     }
