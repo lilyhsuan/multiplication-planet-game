@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#263a35">
+  <meta name="description" content="走進故宮修復室，體驗足夠好與金繼之美。">
+  <title>故宮不完美修復師｜一場關於足夠好的修復</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      color: #292f2b;
+      background: #f4efe5;
+      --ink: #292f2b;
+      --muted: #77766e;
+      --jade: #315f56;
+      --jade-dark: #244941;
+      --jade-pale: #e6eee8;
+      --gold: #b68b42;
+      --gold-pale: #f4e8c9;
+      --paper: #fffdf8;
+      --line: #e4dccd;
+      --rust: #9b6252;
+      --shadow: 0 24px 70px #2d38251a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 8%, #e2eadb 0, transparent 26rem),
+        radial-gradient(ellipse at 95% 90%, #eee1c5 0, transparent 28rem),
+        #f4efe5;
+    }
+    button { font: inherit; }
+    .topbar {
+      display: flex;
+      width: min(1200px, calc(100% - 40px));
+      min-height: 74px;
+      align-items: center;
+      justify-content: space-between;
+      margin: auto;
+      border-bottom: 1px solid #dcd5c7;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--jade-dark); font-weight: 900; letter-spacing: .04em; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #b68b4266; border-radius: 50%; color: var(--gold); background: #fffaf0; font-family: Georgia, serif; font-size: 18px; }
+    .top-actions { display: flex; align-items: center; gap: 15px; }
+    .top-note { color: var(--muted); font-size: 12px; }
+    .reset-button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: #62665f; background: #fffdf8aa; cursor: pointer; font-size: 12px; }
+    .reset-button:hover { border-color: #b6a98d; background: #fffdf8; }
+    main { width: min(1120px, calc(100% - 40px)); margin: auto; padding: 36px 0 64px; }
+    .screen[hidden] { display: none !important; }
+    .screen { animation: rise .38s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow { color: #8c7142; font-size: 12px; font-weight: 900; letter-spacing: .17em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 15px; color: #263a35; font-size: clamp(34px, 5vw, 58px); letter-spacing: .02em; line-height: 1.18; }
+    .lead { max-width: 620px; color: #696d65; font-size: 17px; line-height: 1.85; }
+    .primary, .secondary, .soft-button, .choice {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 850;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .primary { color: #fffdf7; background: var(--jade); box-shadow: 0 5px 0 #21463e; }
+    .primary:hover { transform: translateY(-2px); background: #3a7166; box-shadow: 0 7px 0 #21463e; }
+    .secondary { border: 1px solid #c6b994; color: #5c4a2d; background: #fbf3df; }
+    .secondary:hover { background: #f6e8c3; }
+    .soft-button { border: 1px solid #d8d3c6; color: #4e5b54; background: #fffdf8; }
+    .soft-button:hover { border-color: #a9b9aa; background: #f2f7f1; }
+    button:focus-visible { outline: 3px solid #d6a648; outline-offset: 3px; }
+    .welcome-grid { display: grid; min-height: 600px; grid-template-columns: 1.03fr .97fr; align-items: center; gap: clamp(30px, 6vw, 80px); }
+    .welcome-copy { padding: 28px 0; }
+    .welcome-copy .lead { margin-bottom: 25px; }
+    .welcome-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; color: #74766e; font-size: 12px; }
+    .welcome-meta span { padding: 7px 11px; border: 1px solid #ddd5c6; border-radius: 999px; background: #fffaf1a8; }
+    .hero-art { position: relative; display: grid; min-height: 450px; place-items: center; overflow: hidden; border: 1px solid #e5d9c1; border-radius: 34px; background: linear-gradient(145deg, #e9eee4, #f8f0dc 72%, #e5e9dd); box-shadow: var(--shadow); }
+    .hero-art::before, .hero-art::after { position: absolute; width: 360px; height: 360px; border: 1px solid #b18d4c26; border-radius: 50%; content: ""; }
+    .hero-art::after { width: 290px; height: 290px; }
+    .hero-caption { position: absolute; right: 25px; bottom: 22px; color: #747469; font-family: Georgia, serif; font-size: 12px; letter-spacing: .13em; }
+    .hero-bowl { position: relative; z-index: 1; width: min(76%, 360px); filter: drop-shadow(0 24px 18px #43544b27); }
+    .section-card { border: 1px solid #e2dacb; border-radius: 28px; background: #fffdf8ed; box-shadow: var(--shadow); }
+    .quiz-card { width: min(770px, 100%); margin: 40px auto; padding: clamp(25px, 5vw, 48px); }
+    .step-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 12px; color: #787970; font-size: 13px; }
+    .step-track, .progress-track { height: 8px; overflow: hidden; border-radius: 99px; background: #e9e4d9; }
+    .step-fill, .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #628a70, #c39a4e); transition: width .35s ease; }
+    .quiz-card h2 { margin: 30px 0 9px; color: #273d36; font-size: clamp(24px, 4vw, 34px); line-height: 1.35; }
+    .quiz-hint { margin-bottom: 24px; color: var(--muted); line-height: 1.7; }
+    .choices { display: grid; gap: 11px; }
+    .choice { width: 100%; justify-content: flex-start; padding: 15px 18px; border: 1px solid #e3ddcf; color: #3d453f; background: #fffefb; text-align: left; line-height: 1.55; }
+    .choice:hover { transform: translateX(3px); border-color: #9aae9c; background: #f2f6f0; }
+    .choice-mark { display: grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #557262; background: #e8efe8; font-size: 12px; }
+    .quiet-note { margin: 20px 0 0; color: #8a887f; font-size: 12px; line-height: 1.65; }
+    .reveal-card { display: grid; min-height: 520px; grid-template-columns: 1fr .8fr; align-items: center; gap: 45px; padding: clamp(28px, 6vw, 65px); }
+    .reveal-card h2 { margin: 12px 0 10px; color: #2b493e; font-size: clamp(32px, 4vw, 45px); }
+    .reveal-card p { color: #6c7068; line-height: 1.85; }
+    .artifact-stamp { display: grid; width: 100%; aspect-ratio: 1; place-items: center; border: 1px solid #d9c99f; border-radius: 50%; color: #897140; background: radial-gradient(circle, #fff9e9 0 53%, #f5ead0 54% 55%, #faf5e8 56%); text-align: center; }
+    .artifact-stamp strong { display: block; max-width: 200px; padding: 20px; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: 22px; line-height: 1.65; }
+    .artifact-stamp span { display: block; color: #9a8a67; font-size: 11px; letter-spacing: .18em; }
+    .workshop-head { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 22px; }
+    .workshop-head h1 { margin: 8px 0 5px; font-size: clamp(29px, 4vw, 42px); }
+    .workshop-head p { margin: 0; color: #77776d; }
+    .role-badge { padding: 10px 14px; border: 1px solid #d6c89e; border-radius: 999px; color: #765d2e; background: #fbf3de; font-weight: 800; white-space: nowrap; }
+    .progress-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; margin-bottom: 19px; padding: 16px 19px; border: 1px solid #e3dac8; border-radius: 17px; background: #fffdf7c9; }
+    .progress-number { min-width: 58px; color: var(--jade-dark); font-family: Georgia, serif; font-size: 27px; font-weight: 800; }
+    .progress-copy { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; color: #77776e; font-size: 12px; }
+    .progress-track { height: 10px; }
+    .micro-label { color: #8a887f; font-size: 12px; white-space: nowrap; }
+    .workshop-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(285px, .75fr); gap: 19px; align-items: stretch; }
+    .canvas-card { overflow: hidden; padding: 14px; border: 1px solid #ddd4c2; border-radius: 23px; background: #fffdf8; box-shadow: 0 18px 50px #2d382513; }
+    .canvas-label { display: flex; justify-content: space-between; gap: 10px; margin: 1px 4px 11px; color: #858176; font-size: 11px; letter-spacing: .08em; }
+    canvas { display: block; width: 100%; height: auto; touch-action: manipulation; }
+    #workshop-canvas { overflow: hidden; border: 1px solid #e0d5be; border-radius: 15px; background: #f4eddd; cursor: crosshair; }
+    .canvas-tip { margin: 10px 4px 1px; color: #858176; font-size: 12px; line-height: 1.6; }
+    .guide-card { display: flex; flex-direction: column; padding: 23px; border: 1px solid #d7e0d7; border-radius: 23px; background: linear-gradient(155deg, #f9fbf5, #edf2e8); }
+    .sprite-row { display: flex; align-items: center; gap: 12px; margin-bottom: 17px; }
+    .sprite { display: grid; width: 48px; height: 48px; flex: 0 0 auto; place-items: center; border: 1px solid #e6c77d; border-radius: 50%; color: #915f2b; background: radial-gradient(circle at 40% 35%, #fff4bd, #ecae4c 70%, #c87a38); box-shadow: 0 0 25px #dca65342; font-size: 22px; }
+    .sprite-row strong { display: block; color: #365449; font-size: 14px; }
+    .sprite-row small { color: #85877b; font-size: 11px; }
+    .speech { min-height: 92px; margin: 0 0 16px; padding: 15px; border: 1px solid #dce4d8; border-radius: 15px 15px 15px 4px; color: #59685c; background: #fffdf8; font-size: 14px; line-height: 1.75; }
+    .guide-title { margin: 3px 0 8px; color: #2d473d; font-size: 14px; }
+    .guide-text { margin: 0 0 17px; color: #777a70; font-size: 12px; line-height: 1.8; }
+    .work-actions { display: grid; gap: 9px; margin-top: auto; }
+    .work-actions button { width: 100%; min-height: 45px; padding: 10px 12px; font-size: 13px; }
+    .work-actions button[hidden] { display: none; }
+    .status-line { min-height: 21px; margin: 12px 0 0; color: #7a725f; font-size: 12px; line-height: 1.55; }
+    .precision .canvas-card { background: #f8f9f4; }
+    .precision #workshop-canvas { border-color: #c7cdbf; }
+    .repair-layout { display: grid; grid-template-columns: 1.35fr .8fr; align-items: center; gap: 38px; margin-top: 23px; }
+    .repair-copy { padding: 14px 0; }
+    .repair-copy h1 { margin: 9px 0 12px; font-size: clamp(31px, 4vw, 46px); }
+    .repair-copy p { color: #6b6d65; line-height: 1.85; }
+    .repair-canvas-card { padding: 14px; border: 1px solid #deceb0; border-radius: 24px; background: #fffdf8; box-shadow: var(--shadow); }
+    #repair-canvas { border: 1px solid #e0d5be; border-radius: 15px; background: #f4eddd; cursor: crosshair; touch-action: none; }
+    .brush-note { margin: 10px 3px 0; color: #827761; font-size: 12px; line-height: 1.65; }
+    .repair-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 19px; }
+    .ending-card { display: grid; min-height: 560px; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 45px; padding: clamp(26px, 5vw, 55px); }
+    .ending-seal { display: grid; width: min(100%, 300px); aspect-ratio: 1; place-items: center; margin: auto; border: 1px solid #cfb977; border-radius: 50%; color: #806a3b; background: radial-gradient(circle, #fff9e8 0 63%, #efe0b9 64% 65%, #f9f2e2 66%); text-align: center; }
+    .ending-seal strong { display: block; max-width: 190px; padding: 25px; font-family: "Noto Serif TC", "PMingLiU", serif; font-size: 24px; line-height: 1.7; }
+    .ending-copy h2 { margin: 10px 0; color: #2c493e; font-size: clamp(31px, 4vw, 43px); }
+    .ending-copy p { color: #6d7068; line-height: 1.85; }
+    .reflection-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 21px 0; }
+    .reflection-stat { padding: 12px; border: 1px solid #e5dece; border-radius: 13px; background: #fbf8f0; }
+    .reflection-stat span { display: block; margin-bottom: 4px; color: #89867c; font-size: 10px; }
+    .reflection-stat strong { color: #405e50; font-size: 15px; }
+    .fact-card { margin: 17px 0 22px; padding: 15px 17px; border-left: 3px solid #bc9850; border-radius: 0 12px 12px 0; color: #68665d; background: #f5efdf; font-size: 12px; line-height: 1.75; }
+    .fact-card strong { display: block; margin-bottom: 4px; color: #635333; }
+    .ending-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .footer-note { margin: 28px auto 0; color: #928e82; font-size: 11px; text-align: center; }
+    @media (max-width: 760px) {
+      .topbar { width: min(100% - 28px, 600px); min-height: 62px; }
+      .top-note { display: none; }
+      main { width: min(100% - 28px, 600px); padding-top: 24px; }
+      .welcome-grid, .reveal-card, .workshop-grid, .repair-layout, .ending-card { grid-template-columns: 1fr; }
+      .welcome-grid { gap: 20px; }
+      .welcome-copy { padding: 12px 0 0; }
+      .hero-art { min-height: 310px; border-radius: 25px; }
+      .hero-art::before { width: 280px; height: 280px; }
+      .hero-art::after { width: 220px; height: 220px; }
+      .hero-bowl { width: min(68%, 270px); }
+      .reveal-card { gap: 25px; }
+      .artifact-stamp { width: min(72%, 270px); justify-self: center; }
+      .workshop-head { align-items: start; flex-direction: column; gap: 12px; }
+      .progress-card { grid-template-columns: auto 1fr; gap: 12px; }
+      .micro-label { grid-column: 2; }
+      .guide-card { min-height: 340px; }
+      .repair-layout { gap: 18px; }
+      .ending-card { gap: 25px; }
+      .ending-seal { width: min(65%, 240px); }
+    }
+    @media (max-width: 420px) {
+      .brand { font-size: 13px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .reset-button { padding: 7px 9px; }
+      .reflection-stats { grid-template-columns: 1fr; }
+      .reflection-stat { display: flex; align-items: center; justify-content: space-between; }
+      .reflection-stat span { margin: 0; font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">宮</span><span>故宮修復室</span></div>
+    <div class="top-actions"><span class="top-note">一場關於「足夠好」的修復練習</span><button class="reset-button" id="reset-button" type="button">重新開始</button></div>
+  </header>
+
+  <main>
+    <section class="screen" id="welcome-screen">
+      <div class="welcome-grid">
+        <div class="welcome-copy">
+          <div class="eyebrow">A small practice in letting go</div>
+          <h1>故宮不完美<br>修復師</h1>
+          <p class="lead">文物不必毫無瑕疵，才值得被珍藏。走進修復室，試著在「已經很好」的時候停下來；如果留下裂痕，就用金漆讓它成為故事的一部分。</p>
+          <button class="primary" id="start-button" type="button">走進修復室 <span aria-hidden="true">→</span></button>
+          <div class="welcome-meta"><span>約 2–3 分鐘</span><span>三道生活情境題</span><span>沒有標準答案</span></div>
+        </div>
+        <div class="hero-art" aria-label="帶有金色裂紋的青瓷碗插畫">
+          <svg class="hero-bowl" viewBox="0 0 400 330" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="bowlFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dce9de"/><stop offset=".52" stop-color="#a9c8ba"/><stop offset="1" stop-color="#789c8b"/></linearGradient>
+              <linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d58a"/><stop offset="1" stop-color="#a97727"/></linearGradient>
+            </defs>
+            <ellipse cx="200" cy="269" rx="133" ry="19" fill="#61786d" opacity=".13"/>
+            <path d="M77 105 Q200 54 323 105 L295 222 Q276 280 200 287 Q124 280 105 222Z" fill="url(#bowlFill)" stroke="#658576" stroke-width="4"/>
+            <ellipse cx="200" cy="106" rx="123" ry="28" fill="#e6eee2" stroke="#658576" stroke-width="4"/>
+            <ellipse cx="200" cy="106" rx="98" ry="17" fill="#99b9aa" opacity=".7"/>
+            <path d="M190 91 L205 119 L188 145 L211 166 L191 197 L212 218 L196 251" fill="none" stroke="url(#goldFill)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M205 119 L232 132 L225 153" fill="none" stroke="url(#goldFill)" stroke-width="5" stroke-linecap="round"/>
+            <path d="M83 109 Q200 138 317 108" fill="none" stroke="#f5f6e9" stroke-width="3" opacity=".8"/>
+            <path d="M119 220 Q200 258 282 221" fill="none" stroke="#e5eee1" stroke-width="3" opacity=".6"/>
+            <ellipse cx="200" cy="282" rx="34" ry="7" fill="#789889" stroke="#648171" stroke-width="3"/>
+          </svg>
+          <span class="hero-caption">REPAIR · REST · REIMAGINE</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="quiz-screen" hidden>
+      <div class="section-card quiz-card">
+        <div class="eyebrow">先認識你的修復節奏</div>
+        <div class="step-row"><span id="question-count">情境 1 / 3</span><span>沒有對錯，選最像現在的你</span></div>
+        <div class="step-track"><div class="step-fill" id="quiz-progress"></div></div>
+        <h2 id="question-title"></h2>
+        <p class="quiz-hint" id="question-hint"></p>
+        <div class="choices" id="choices"></div>
+        <p class="quiet-note">這是遊戲中的角色配對，不是心理測驗或診斷。</p>
+      </div>
+    </section>
+
+    <section class="screen" id="reveal-screen" hidden>
+      <div class="section-card reveal-card">
+        <div>
+          <div class="eyebrow">你的修復師流派</div>
+          <h2 id="reveal-name"></h2>
+          <p id="reveal-description"></p>
+          <p id="reveal-goal"></p>
+          <button class="primary" id="enter-workshop" type="button">開始修復這件文物 <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="artifact-stamp"><div><span>本次修復委託</span><strong id="reveal-artifact"></strong></div></div>
+      </div>
+    </section>
+
+    <section class="screen" id="workshop-screen" hidden>
+      <div class="workshop-head">
+        <div><div class="eyebrow">修復室・第一工作台</div><h1 id="workshop-artifact"></h1><p>沿著器物上的柔光標記，點選需要修補的位置。</p></div>
+        <span class="role-badge" id="workshop-role"></span>
+      </div>
+      <div class="progress-card" aria-label="修復進度">
+        <div class="progress-number" id="progress-number">0%</div>
+        <div><div class="progress-copy"><span>修復完成度</span><span id="progress-caption">慢慢來，先照顧眼前這一處</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div>
+        <div class="micro-label" id="repair-count">修補點 0 / 12</div>
+      </div>
+      <div class="workshop-grid" id="workshop-layout">
+        <div class="canvas-card">
+          <div class="canvas-label"><span>修復台・請點選柔光標記</span><span>滑鼠或觸控皆可</span></div>
+          <canvas id="workshop-canvas" width="600" height="420" role="img" aria-label="文物修復台，點選柔光標記修補裂紋">你的瀏覽器不支援 Canvas。</canvas>
+          <p class="canvas-tip">修補前八處會很順手。到 80% 時，文物已經可以展出；要不要停下來，由你決定。</p>
+        </div>
+        <aside class="guide-card">
+          <div class="sprite-row"><span class="sprite" aria-hidden="true">✦</span><div><strong>窯火小精靈・小炭</strong><small>在修復台旁陪著你</small></div></div>
+          <p class="speech" id="npc-line" aria-live="polite">嗨，我是小炭。先挑一處柔光標記試試看吧，不用急著把整件器物一次修好。</p>
+          <h2 class="guide-title" id="guide-title">修復小提示</h2>
+          <p class="guide-text" id="guide-text">每完成一處，裂紋就會多一段金色。你可以觀察進度，也可以隨時停下來欣賞目前的樣子。</p>
+          <div class="work-actions">
+            <button class="secondary" id="stop-button" type="button" hidden>送去展出・現在收工</button>
+            <button class="soft-button" id="continue-button" type="button" hidden>再微調最後幾處</button>
+            <button class="soft-button" id="smash-button" type="button" hidden>拿起小木槌，換個做法</button>
+          </div>
+          <p class="status-line" id="work-status" aria-live="polite">找到第一個柔光標記，開始你的修復。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen" id="repair-screen" hidden>
+      <div class="repair-layout">
+        <div class="repair-copy">
+          <div class="eyebrow">金繼・讓裂痕成為紋樣</div>
+          <h1 id="repair-title">裂痕也能被珍藏</h1>
+          <p id="repair-intro">器物沒有因此失去價值。沿著裂紋塗上金漆，讓這道痕跡成為只屬於它的線條。</p>
+          <div class="repair-actions"><button class="primary" id="finish-repair" type="button" disabled>沿裂痕畫上金漆</button><button class="soft-button" id="skip-repair" type="button">先看看修復卡</button></div>
+          <p class="brush-note" id="brush-note" aria-live="polite">在右側文物上按住滑鼠或手指，沿裂紋畫幾筆金漆。作品不需要完全一樣。</p>
+        </div>
+        <div class="repair-canvas-card"><canvas id="repair-canvas" width="600" height="420" role="img" aria-label="金繼修補畫布，沿著器物裂紋塗上金漆">你的瀏覽器不支援 Canvas。</canvas><p class="canvas-tip">沿著裂痕自由描畫，留下你的金繼紋路。</p></div>
+      </div>
+    </section>
+
+    <section class="screen" id="ending-screen" hidden>
+      <div class="section-card ending-card">
+        <div class="ending-seal"><strong id="ending-seal-name"></strong></div>
+        <div class="ending-copy">
+          <div class="eyebrow">修復完成・今天的你</div>
+          <h2 id="ending-title"></h2>
+          <p id="ending-description"></p>
+          <div class="reflection-stats">
+            <div class="reflection-stat"><span>停下時的完成度</span><strong id="ending-progress"></strong></div>
+            <div class="reflection-stat"><span>最後幾處細修</span><strong id="ending-adjustments"></strong></div>
+            <div class="reflection-stat"><span>這件文物</span><strong id="ending-artifact-short"></strong></div>
+          </div>
+          <div class="fact-card"><strong id="fact-title"></strong><span id="fact-copy"></span></div>
+          <div class="ending-actions"><button class="primary" id="play-again" type="button">再修一件文物</button><button class="soft-button" id="home-button" type="button">回到修復室入口</button></div>
+          <p class="quiet-note">這張卡片是遊戲中的行為回顧，並非對你的心理判斷。</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">故宮不完美修復師・互動原型</p>
+  </main>
+
+  <script>
+    const profiles = {
+      order: {
+        name: '掌燈校準師', short: '掌燈校準', type: '高責任／秩序型',
+        description: '你習慣替事情找到清楚的節奏，也很願意把它做好。這次練習，試著在「已經完整」時，把控制權交還給自己。',
+        goal: '修煉目標：在 80% 足夠好的時候，練習為自己按下收工鍵。',
+        artifact: '北宋・汝窯青瓷蓮花式溫碗', shortArtifact: '汝窯溫碗',
+        fact: '器形取意蓮花，釉色溫潤。細密的開片紋理，讓每一道釉面都留下獨特的光。',
+        art: 'bowl'
+      },
+      detail: {
+        name: '尋微補墨師', short: '尋微補墨', type: '細節敏感／內耗型',
+        description: '你很容易看見細節，也常把心思放在作品裡。這次可以留一點空白，看看不把每個角落填滿，畫面會多出什麼。',
+        goal: '修煉目標：體驗留白，讓完整不必等於填滿。',
+        artifact: '北宋・范寬《谿山行旅圖》', shortArtifact: '《谿山行旅圖》',
+        fact: '畫中主峰巍然聳立，雲氣與留白帶出山間空間。空白讓觀者有地方安放心情。',
+        art: 'painting'
+      },
+      tense: {
+        name: '溫玉琢磨師', short: '溫玉琢磨', type: '害怕犯錯／緊繃型',
+        description: '你對自己有一把很嚴格的尺。這次不需要把裂痕藏起來；試著看看，修補的痕跡能不能也成為作品的一部分。',
+        goal: '修煉目標：親手用金漆修補裂痕，讓瑕疵也有自己的光。',
+        artifact: '戰國・龍紋玉璧', shortArtifact: '龍紋玉璧',
+        fact: '玉璧是古代禮器，玉質與紋樣各有不同。歲月留下的石紋，也記錄著器物的來處。',
+        art: 'jade'
+      },
+      break: {
+        name: '破陣重塑師', short: '破陣重塑', type: '壓抑過久／破框型',
+        description: '你可能被「應該做到滿分」的規則困住一陣子了。這裡留了一把小木槌，讓你親手決定要不要換一種做法。',
+        goal: '修煉目標：打破原本的標準，再用自己的方式重新拼湊。',
+        artifact: '商代・獸面紋青銅尊', shortArtifact: '青銅尊',
+        fact: '青銅器上的銅綠，是金屬與時間相遇後留下的表面變化，也見證器物走過的歲月。',
+        art: 'bronze'
+      }
+    };
+
+    const questions = [
+      {
+        title: '週末列了五件想做的事，下午過半才完成三件。你會？',
+        hint: '想想最近的自己，不必挑最理想的答案。',
+        choices: [
+          ['把剩下兩件留到下週，今天先休息。', 'order'],
+          ['重新排一次順序，看看怎麼安排最順。', 'detail'],
+          ['一直想著還沒做完的兩件事，有點放不下。', 'tense'],
+          ['乾脆把清單砍半，換一個新的週末計畫。', 'break']
+        ]
+      },
+      {
+        title: '花了很多心思做的報告，大家只花十秒就看完了。你的第一個念頭是？',
+        hint: '沒有標準反應，選一個此刻最熟悉的想法。',
+        choices: [
+          ['重點有傳達到就好，我可以把心思放回別處。', 'order'],
+          ['是不是有某個細節或圖表沒整理好？', 'detail'],
+          ['我明明很努力，怎麼還是覺得哪裡不夠好。', 'tense'],
+          ['下次想試一種完全不同的呈現方式。', 'break']
+        ]
+      },
+      {
+        title: '剛買的白鞋出門就踩到一小滴泥巴，你會？',
+        hint: '最後一題，選最接近你當下反應的選項。',
+        choices: [
+          ['擦掉大部分就好，鞋子還是很好看。', 'order'],
+          ['找個地方把那一小點仔細清乾淨。', 'detail'],
+          ['覺得整雙鞋都被毀了，心裡有點悶。', 'tense'],
+          ['把泥點畫成一個小圖案，當成自己的設計。', 'break']
+        ]
+      }
+    ];
+
+    const crackPoints = {
+      bowl: [[272,121],[284,143],[276,163],[300,184],[289,205],[311,226],[299,246],[318,267],[305,286],[326,305],[314,324],[331,340]],
+      painting: [[266,105],[281,127],[274,148],[295,168],[283,190],[306,211],[294,232],[315,253],[300,274],[321,294],[308,314],[326,329]],
+      jade: [[228,138],[247,156],[241,176],[264,194],[252,214],[276,232],[263,251],[287,267],[273,283],[296,299],[284,315],[302,329]],
+      bronze: [[280,128],[291,149],[278,169],[301,190],[286,211],[309,230],[296,250],[319,270],[305,288],[326,305],[312,323],[330,337]]
+    };
+
+    const state = {
+      screen: 'welcome', quizIndex: 0, scores: { order: 0, detail: 0, tense: 0, break: 0 }, profile: null,
+      completed: Array(12).fill(false), continued: false, microAdjust: 0, misses: 0,
+      intentionalSmash: false, stopProgress: 0, startTime: 0, repairPaths: [], repairLength: 0, drawing: false, lastPoint: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const screens = ['welcome', 'quiz', 'reveal', 'workshop', 'repair', 'ending'];
+
+    function showScreen(name) {
+      state.screen = name;
+      for (const screen of screens) $(screen + '-screen').hidden = screen !== name;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetGame() {
+      state.quizIndex = 0;
+      state.scores = { order: 0, detail: 0, tense: 0, break: 0 };
+      state.profile = null;
+      state.completed = Array(12).fill(false);
+      state.continued = false;
+      state.microAdjust = 0;
+      state.misses = 0;
+      state.intentionalSmash = false;
+      state.stopProgress = 0;
+      state.startTime = 0;
+      state.repairPaths = [];
+      state.repairLength = 0;
+      state.drawing = false;
+      state.lastPoint = null;
+      $('workshop-layout').classList.remove('precision');
+      showScreen('welcome');
+    }
+
+    function renderQuestion() {
+      const q = questions[state.quizIndex];
+      $('question-count').textContent = `情境 ${state.quizIndex + 1} / ${questions.length}`;
+      $('quiz-progress').style.width = `${((state.quizIndex + 1) / questions.length) * 100}%`;
+      $('question-title').textContent = q.title;
+      $('question-hint').textContent = q.hint;
+      $('choices').innerHTML = q.choices.map(([label, type], index) => `<button class="choice" type="button" data-type="${type}"><span class="choice-mark">${String.fromCharCode(65 + index)}</span><span>${label}</span></button>`).join('');
+    }
+
+    function chooseProfile() {
+      const top = Math.max(...Object.values(state.scores));
+      const tied = Object.keys(state.scores).filter((key) => state.scores[key] === top);
+      const lastAnswer = state.lastAnswer;
+      return profiles[tied.includes(lastAnswer) ? lastAnswer : tied[0]];
+    }
+
+    function showReveal() {
+      state.profile = chooseProfile();
+      $('reveal-name').textContent = state.profile.name;
+      $('reveal-description').textContent = state.profile.description;
+      $('reveal-goal').textContent = state.profile.goal;
+      $('reveal-artifact').textContent = state.profile.artifact;
+      showScreen('reveal');
+    }
+
+    function enterWorkshop() {
+      state.completed = Array(12).fill(false);
+      state.continued = false;
+      state.microAdjust = 0;
+      state.misses = 0;
+      state.intentionalSmash = false;
+      state.startTime = Date.now();
+      $('workshop-artifact').textContent = state.profile.artifact;
+      $('workshop-role').textContent = state.profile.name;
+      $('npc-line').textContent = '嗨，我是小炭。先挑一處柔光標記試試看吧，不用急著把整件器物一次修好。';
+      $('guide-title').textContent = '修復小提示';
+      $('guide-text').textContent = '每完成一處，裂紋就會多一段金色。你可以觀察進度，也可以隨時停下來欣賞目前的樣子。';
+      $('work-status').textContent = '找到第一個柔光標記，開始你的修復。';
+      $('stop-button').hidden = true;
+      $('continue-button').hidden = true;
+      $('smash-button').hidden = true;
+      $('workshop-layout').classList.remove('precision');
+      showScreen('workshop');
+      renderWorkshop();
+    }
+
+    function canvasPoint(event, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: (event.clientX - rect.left) * 600 / rect.width, y: (event.clientY - rect.top) * 420 / rect.height };
+    }
+
+    function drawArtifact(ctx) {
+      ctx.clearRect(0, 0, 600, 420);
+      const bg = ctx.createLinearGradient(0, 0, 600, 420);
+      bg.addColorStop(0, '#f7f2e6'); bg.addColorStop(1, '#eee6d3');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 600, 420);
+      ctx.strokeStyle = '#cfc09e55'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(15, 15, 570, 390, 18); ctx.stroke();
+      ctx.fillStyle = '#95886e'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('PALACE RESTORATION STUDIO', 300, 385);
+      const art = state.profile.art;
+      if (art === 'bowl') {
+        ctx.fillStyle = '#91b1a2'; ctx.strokeStyle = '#5e7e71'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(190, 117); ctx.quadraticCurveTo(300, 74, 410, 117); ctx.lineTo(381, 274); ctx.quadraticCurveTo(360, 326, 300, 333); ctx.quadraticCurveTo(240, 326, 219, 274); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#dce8d9'; ctx.beginPath(); ctx.ellipse(300, 118, 111, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#9ebbac'; ctx.beginPath(); ctx.ellipse(300, 119, 88, 13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#799889'; ctx.beginPath(); ctx.ellipse(300, 330, 33, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#edf2e5'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(224, 181); ctx.quadraticCurveTo(300, 204, 376, 181); ctx.stroke();
+      } else if (art === 'painting') {
+        ctx.fillStyle = '#766448'; ctx.fillRect(94, 67, 412, 286); ctx.fillStyle = '#e4d8b9'; ctx.fillRect(106, 79, 388, 262);
+        const sky = ctx.createLinearGradient(0, 82, 0, 336); sky.addColorStop(0, '#d7e2d2'); sky.addColorStop(.63, '#e8e1ca'); sky.addColorStop(1, '#c2cbb3'); ctx.fillStyle = sky; ctx.fillRect(115, 88, 370, 244);
+        ctx.fillStyle = '#788b75'; ctx.beginPath(); ctx.moveTo(125, 305); ctx.lineTo(182, 214); ctx.lineTo(225, 263); ctx.lineTo(295, 139); ctx.lineTo(373, 252); ctx.lineTo(408, 212); ctx.lineTo(476, 306); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#526b5b'; ctx.beginPath(); ctx.moveTo(211, 303); ctx.lineTo(293, 145); ctx.lineTo(379, 303); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f2ead8'; ctx.beginPath(); ctx.ellipse(350, 220, 72, 21, -.18, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f6f0df'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(127, 311); ctx.quadraticCurveTo(280, 294, 474, 314); ctx.stroke();
+      } else if (art === 'jade') {
+        ctx.fillStyle = '#6f9c81'; ctx.strokeStyle = '#527661'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(300, 220, 133, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f1ead9'; ctx.beginPath(); ctx.arc(300, 220, 54, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#b7cbb0'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(300, 220, 103, -.15, Math.PI * 1.82); ctx.stroke();
+        ctx.strokeStyle = '#d5c68e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(300, 220, 118, .45, 2.4); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#76664a'; ctx.strokeStyle = '#564d3c'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(230, 93); ctx.lineTo(370, 93); ctx.lineTo(352, 141); ctx.lineTo(382, 177); ctx.lineTo(365, 305); ctx.quadraticCurveTo(300, 333, 235, 305); ctx.lineTo(218, 177); ctx.lineTo(248, 141); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#c4aa6b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(230, 104); ctx.lineTo(370, 104); ctx.moveTo(223, 179); ctx.quadraticCurveTo(300, 201, 377, 179); ctx.stroke();
+        ctx.fillStyle = '#b69e68'; ctx.font = 'bold 28px serif'; ctx.textAlign = 'center'; ctx.fillText('獸', 300, 250);
+      }
+    }
+
+    function drawCrack(ctx, repair = false) {
+      const points = crackPoints[state.profile.art];
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i], b = points[i + 1];
+        const repaired = repair || (state.completed[i] && state.completed[i + 1]);
+        ctx.strokeStyle = repaired ? '#c39a4e' : '#795d4f';
+        ctx.lineWidth = repaired ? 5 : 3;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        if (repaired) { ctx.strokeStyle = '#f5df9c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      }
+    }
+
+    function drawWorkshop() {
+      const canvas = $('workshop-canvas'); const ctx = canvas.getContext('2d');
+      drawArtifact(ctx); drawCrack(ctx, false);
+      const points = crackPoints[state.profile.art];
+      for (let i = 0; i < points.length; i++) {
+        const [x, y] = points[i];
+        if (state.completed[i]) {
+          ctx.fillStyle = '#d2aa5e'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const late = i >= 8; const r = late ? 11 : 17;
+          ctx.fillStyle = late ? '#bb915052' : '#66927a55'; ctx.beginPath(); ctx.arc(x, y, r + 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = late ? '#b88b43' : '#557d67'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff8e8'; ctx.beginPath(); ctx.arc(x - 3, y - 3, Math.max(2, r / 4), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    function currentProgress() {
+      return state.completed.reduce((sum, done, index) => sum + (done ? (index < 8 ? 10 : 5) : 0), 0);
+    }
+
+    function renderWorkshop() {
+      const progress = currentProgress();
+      $('progress-number').textContent = `${progress}%`;
+      $('progress-fill').style.width = `${progress}%`;
+      $('repair-count').textContent = `修補點 ${state.completed.filter(Boolean).length} / 12`;
+      $('progress-caption').textContent = progress < 80 ? '慢慢來，先照顧眼前這一處' : progress === 80 ? '文物已經很完整，可以送去展出了' : progress >= 95 ? '只剩一點點細節，手感也開始變了' : '繼續微調，看看你想走到哪裡';
+      $('stop-button').hidden = progress < 80;
+      $('continue-button').hidden = progress < 80 || state.continued;
+      $('smash-button').hidden = progress < 80;
+      if (progress >= 80) $('workshop-layout').classList.add('precision');
+      drawWorkshop();
+    }
+
+    function hitWorkshop(event) {
+      if (state.screen !== 'workshop') return;
+      const canvas = $('workshop-canvas'); const p = canvasPoint(event, canvas); const points = crackPoints[state.profile.art];
+      let hit = -1; let best = Infinity;
+      points.forEach(([x, y], i) => {
+        if (state.completed[i]) return;
+        const distance = Math.hypot(p.x - x, p.y - y);
+        const radius = i < 8 ? 27 : 15;
+        if (distance <= radius && distance < best) { hit = i; best = distance; }
+      });
+      const progress = currentProgress();
+      if (hit < 0) {
+        if (progress >= 80 && state.continued) {
+          state.misses++; state.microAdjust++;
+          $('work-status').textContent = `差一點點，手感有些飄了（${state.misses} 次擦過）。`;
+          $('npc-line').textContent = state.misses >= 2 ? '越想對準，好像越不聽使喚了。你也可以停下來，或者換一種方式。' : '最後幾處比較細，慢慢找，不需要責怪自己。';
+          if (state.misses >= 3) { beginKintsugi(false); return; }
+        } else if (progress < 80) {
+          $('work-status').textContent = '先找到柔光標記，點在它附近就可以。';
+        }
+        return;
+      }
+      if (hit >= 8 && !state.continued) {
+        $('work-status').textContent = '80% 已經足夠展出。想繼續的話，先選「再微調最後幾處」。';
+        $('npc-line').textContent = '這件文物已經很完整、能端上展台囉！要現在收工去看看晚霞，還是你想繼續微調？';
+        return;
+      }
+      state.completed[hit] = true;
+      if (hit >= 8) state.microAdjust++;
+      const nextProgress = currentProgress();
+      renderWorkshop();
+      $('work-status').textContent = nextProgress < 80 ? '很好，又修補好一處。' : nextProgress === 80 ? '八成完成了。整體已經很完整，你可以選擇停在這裡。' : `又完成一處細修，現在是 ${nextProgress}%。`;
+      if (nextProgress === 80) {
+        $('npc-line').textContent = '這件文物已經很完整、能端上展台囉！要現在收工去看看晚霞，還是你想繼續微調？';
+        $('guide-title').textContent = '80% 足夠好了';
+        $('guide-text').textContent = '現在送展，就能把時間留給窗外的晚霞。若你還想繼續，也可以再試幾處更細的修補點。';
+      } else if (nextProgress >= 95) {
+        $('npc-line').textContent = '好難對齊喔……既然這麼累，要不要拿起小木槌，看看裂痕會變成什麼樣子？';
+      } else if (nextProgress > 80) {
+        $('npc-line').textContent = '最後幾處小了一些。你可以繼續，也可以隨時決定：這樣已經很好。';
+      }
+      if (nextProgress >= 100) showEnding('perfect');
+    }
+
+    function beginKintsugi(intentional) {
+      state.intentionalSmash = intentional;
+      state.repairPaths = [];
+      state.repairLength = 0;
+      $('repair-title').textContent = intentional ? '你決定打破原本的標準' : '裂痕也能被珍藏';
+      $('repair-intro').textContent = intentional
+        ? '小木槌落下，器物有了新的裂紋。它沒有因此失去價值；沿著裂痕塗上金漆，讓它成為只屬於你的紋樣。'
+        : '手滑了也沒關係，器物沒有因此失去價值。沿著裂紋塗上金漆，讓這道痕跡成為只屬於它的線條。';
+      $('brush-note').textContent = '在文物上按住滑鼠或手指，沿裂紋畫幾筆金漆。作品不需要完全一樣。';
+      $('finish-repair').disabled = true;
+      $('finish-repair').textContent = '沿裂痕畫上金漆';
+      showScreen('repair');
+      drawRepair();
+    }
+
+    function drawRepair() {
+      const canvas = $('repair-canvas'); const ctx = canvas.getContext('2d');
+      drawArtifact(ctx); drawCrack(ctx, true);
+      const points = crackPoints[state.profile.art];
+      ctx.fillStyle = '#d4aa57';
+      points.forEach(([x, y], i) => { if (i % 2 === 0) { ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); } });
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#e8bd56'; ctx.lineWidth = 9;
+      for (const path of state.repairPaths) {
+        if (!path.length) continue;
+        ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
+        for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#fff0b8'; ctx.lineWidth = 2;
+      for (const path of state.repairPaths) {
+        if (path.length < 2) continue;
+        ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y);
+        for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+        ctx.stroke();
+      }
+    }
+
+    function repairStart(event) {
+      if (state.screen !== 'repair') return;
+      const canvas = $('repair-canvas'); const point = canvasPoint(event, canvas);
+      state.drawing = true; state.lastPoint = point; state.repairPaths.push([point]);
+      canvas.setPointerCapture(event.pointerId);
+    }
+
+    function repairMove(event) {
+      if (!state.drawing) return;
+      const point = canvasPoint(event, $('repair-canvas'));
+      state.repairLength += Math.hypot(point.x - state.lastPoint.x, point.y - state.lastPoint.y);
+      state.repairPaths[state.repairPaths.length - 1].push(point);
+      state.lastPoint = point;
+      drawRepair();
+      if (state.repairLength > 22) {
+        $('finish-repair').disabled = false;
+        $('finish-repair').textContent = '完成金繼修補';
+        $('brush-note').textContent = '金漆已沿著你的筆跡留下來。準備好時，就來看看修復卡吧。';
+      }
+    }
+
+    function repairEnd() { state.drawing = false; state.lastPoint = null; }
+
+    function showEnding(kind) {
+      const progress = kind === 'stop' ? state.stopProgress : currentProgress();
+      let title, description, seal;
+      if (kind === 'stop') {
+        seal = '晚霞收藏家'; title = '你知道什麼時候可以停下來。';
+        description = '你看見文物已經足夠完整，選擇把時間留給別的風景。這不是少做了一點，而是替自己做了一個決定。';
+      } else if (kind === 'smash') {
+        seal = '破框重塑師'; title = '你親手換了一種修復方式。';
+        description = '當原本的標準讓你喘不過氣，你選擇打開另一條路。裂痕不必被藏起來，也可以成為新的設計。';
+      } else if (kind === 'kintsugi') {
+        seal = '金繼造夢師'; title = '你讓裂痕成為作品的一部分。';
+        description = '你沒有把失誤抹去，而是為它畫上金色的線。修補之後，這件作品有了只屬於它的樣子。';
+      } else {
+        seal = '深夜雕刻家'; title = '你把最後幾處也仔細完成了。';
+        description = '你願意為細節投入時間，也把這件作品帶到了滿分。回頭看看這段路：努力值得被看見，休息也值得被安排。';
+      }
+      $('ending-seal-name').textContent = seal;
+      $('ending-title').textContent = title;
+      $('ending-description').textContent = description;
+      $('ending-progress').textContent = `${progress}%`;
+      $('ending-adjustments').textContent = `${state.microAdjust} 次`;
+      $('ending-artifact-short').textContent = state.profile.shortArtifact;
+      $('fact-title').textContent = state.profile.artifact;
+      $('fact-copy').textContent = state.profile.fact;
+      showScreen('ending');
+    }
+
+    $('start-button').addEventListener('click', () => { state.quizIndex = 0; state.scores = { order: 0, detail: 0, tense: 0, break: 0 }; showScreen('quiz'); renderQuestion(); });
+    $('choices').addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-type]');
+      if (!button) return;
+      state.lastAnswer = button.dataset.type;
+      state.scores[state.lastAnswer]++;
+      state.quizIndex++;
+      if (state.quizIndex >= questions.length) showReveal(); else renderQuestion();
+    });
+    $('enter-workshop').addEventListener('click', enterWorkshop);
+    $('workshop-canvas').addEventListener('pointerdown', hitWorkshop);
+    $('stop-button').addEventListener('click', () => { state.stopProgress = currentProgress(); showEnding('stop'); });
+    $('continue-button').addEventListener('click', () => {
+      state.continued = true;
+      $('continue-button').hidden = true;
+      $('npc-line').textContent = '好，我陪你再試幾處。手感可能會變得不太聽話，累了就停下來也可以。';
+      $('guide-title').textContent = '細修時間';
+      $('guide-text').textContent = '最後四個修補點變得更小了。點偏時會記下一次擦過；連續三次擦過，器物會裂開，我們再一起用金漆修補。';
+      $('work-status').textContent = '你選擇再微調看看。找找較小的金色標記。';
+      drawWorkshop();
+    });
+    $('smash-button').addEventListener('click', () => beginKintsugi(true));
+    $('repair-canvas').addEventListener('pointerdown', repairStart);
+    $('repair-canvas').addEventListener('pointermove', repairMove);
+    $('repair-canvas').addEventListener('pointerup', repairEnd);
+    $('repair-canvas').addEventListener('pointercancel', repairEnd);
+    $('finish-repair').addEventListener('click', () => {
+      if (state.repairLength <= 22) { $('brush-note').textContent = '先沿著裂痕畫一小段金漆，再完成修補。'; return; }
+      showEnding(state.intentionalSmash ? 'smash' : 'kintsugi');
+    });
+    $('skip-repair').addEventListener('click', () => showEnding(state.intentionalSmash ? 'smash' : 'kintsugi'));
+    $('play-again').addEventListener('click', () => { resetGame(); $('start-button').focus(); });
+    $('home-button').addEventListener('click', resetGame);
+    $('reset-button').addEventListener('click', resetGame);
+  </script>
+</body>
+</html>

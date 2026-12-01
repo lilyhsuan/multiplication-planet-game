@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173c35">
-  <meta name="description" content="選擇乘法星球或森林動物冒險，透過滑鼠操作練習國小乘法。">
-  <title>數學冒險入口｜選擇遊戲</title>
+  <meta name="description" content="選擇一場瀏覽器遊戲：探索乘法冒險，或走進故宮修復室體驗足夠好的力量。">
+  <title>互動遊戲入口｜選擇遊戲</title>
   <style>
     :root { color-scheme: light; font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; color: #203b35; background: #eef4e8; }
     * { box-sizing: border-box; }
@@ -15,22 +15,26 @@
     .kicker { color: #54866c; font-size: 13px; font-weight: 900; letter-spacing: .18em; }
     h1 { margin: 12px 0 9px; color: #1e493f; font-size: clamp(34px, 6vw, 60px); line-height: 1.14; }
     .intro p { margin: 0; color: #61766a; font-size: clamp(15px, 2vw, 18px); }
-    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .game-card { display: flex; min-height: 390px; flex-direction: column; overflow: hidden; border: 1px solid #d5e1d4; border-radius: 28px; background: #fffdf7; box-shadow: 0 18px 55px #254b3914; transition: transform .2s ease, box-shadow .2s ease; }
     .game-card:hover { transform: translateY(-5px); box-shadow: 0 24px 64px #254b3926; }
     .illustration { display: grid; min-height: 185px; place-items: center; font-size: 74px; }
     .planet .illustration { background: linear-gradient(135deg,#e1f2f5,#e3edfb 65%,#f8edce); }
     .forest .illustration { background: linear-gradient(135deg,#d5ead0,#e5f0d1 65%,#f4e6c5); }
+    .museum .illustration { background: linear-gradient(135deg,#e8e8d7,#f1e3c7 65%,#e6d2ae); }
     .card-copy { display: flex; flex: 1; flex-direction: column; padding: 24px 27px 27px; }
     .tag { color: #6b8a72; font-size: 12px; font-weight: 900; letter-spacing: .1em; }
     h2 { margin: 7px 0 10px; color: #254c40; font-size: 25px; }
     .card-copy p { margin: 0 0 22px; color: #66786d; line-height: 1.75; }
     a.play { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; margin-top: auto; border-radius: 14px; color: white; background: #34795d; font-weight: 800; text-decoration: none; transition: background .15s ease; }
     .planet a.play { background: #317f91; }
+    .museum a.play { background: #98713a; }
     a.play:hover { background: #285e49; }
     .planet a.play:hover { background: #246575; }
+    .museum a.play:hover { background: #76552d; }
     a.play:focus-visible { outline: 3px solid #dfaa42; outline-offset: 3px; }
     .footnote { margin: 27px 0 0; color: #738276; font-size: 13px; text-align: center; }
+    @media (max-width: 900px) { .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 700px) { .page { padding-top: 35px; } .choices { grid-template-columns: 1fr; } .game-card { min-height: 0; } .illustration { min-height: 150px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
   </style>
@@ -38,11 +42,11 @@
 <body>
   <main class="page">
     <header class="intro">
-      <div class="kicker">MATH ADVENTURE</div>
+      <div class="kicker">INTERACTIVE GAME ROOM</div>
       <h1>今天想玩哪一場？</h1>
-      <p>選一個冒險，和角色一起用乘法解開前進線索。</p>
+      <p>選一場冒險，或走進修復室，親手體驗「足夠好」的力量。</p>
     </header>
-    <section class="choices" aria-label="選擇數學遊戲">
+    <section class="choices" aria-label="選擇互動遊戲">
       <article class="game-card planet">
         <div class="illustration" aria-hidden="true">🚀 🪐 ✨</div>
         <div class="card-copy">
@@ -61,8 +65,17 @@
           <a class="play" href="./game-based-learning.html#mechanisms">進入森林冒險 <span aria-hidden="true">→</span></a>
         </div>
       </article>
+      <article class="game-card museum">
+        <div class="illustration" aria-hidden="true">🏺 ✨ 🖌️</div>
+        <div class="card-copy">
+          <span class="tag">修復・金繼・足夠好的練習</span>
+          <h2>故宮不完美修復師</h2>
+          <p>修補故宮文物，在 80% 時選擇收工，或繼續細修、用金漆把裂痕變成作品的一部分。</p>
+          <a class="play" href="./palace-restorer.html">進入修復室 <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
     </section>
-    <p class="footnote">兩場冒險都使用滑鼠操作，答對 +10 分，答錯 −5 分。</p>
+    <p class="footnote">兩場乘法冒險使用滑鼠操作；故宮修復室可用滑鼠或觸控遊玩。</p>
   </main>
 </body>
 </html>
