@@ -8,9 +8,9 @@
 const GAME_DATA = {
   nodes: {
     A: {
-      A1: "你習慣先看清全局再排定先後；這次你把分散的片段收攏成安穩的整體，在完成度與從容之間找到了自己的步調。",
+      A1: "你習慣先看清全局再排定先後；這次你在畫面裡安排玉片的位置，照自己的步調完成了這件作品。",
       A2: "你對細節有著敏銳的觀察力；這次你在細微的紋理之間細心對照，同時也接納了金線與痕跡成為畫面的一部分。",
-      A3: "你希望把事情照顧得妥當周全；這次你穩妥地接住了選定的裂縫，讓原本擔心留白的地方，轉化成了溫潤的金色印記。",
+      A3: "你希望把事情照顧得妥當周全；這次你選擇擺放想留下的玉片，讓金色邊線與留白一同成為畫面的一部分。",
       A4: "你懂得依照當下的狀態調整節奏；這次你順著當下的手感自由拼合，沒有被固定的標準綁住，組出了屬於此刻的樣貌。",
       A0: "你按著自己的節奏完成了這次修復，讓溫潤的玉色與象徵性的金線交織出獨特的模樣。"
     },
@@ -18,8 +18,8 @@ const GAME_DATA = {
       B0: "你先停在拼合開始前，留下這件玉器此刻的樣子；這也是一次可以自在停留的呈獻。",
       B1: "你在畫面顯示「已可呈現」後便從容停手，留下這份剛剛好的作品，沒有為難自己非要填滿每一處。",
       B2: "在畫面顯示「已可呈現」後，你又細心多調整了幾處細節才安心收尾，讓作品多了一分踏實感。",
-      B3: "你耐心地把每一塊碎片都送回了原本的位置，讓一道道金繼修補線完整串起這件古玉的輪廓。",
-      B4: "你選定了幾道最在意的裂痕補上金色紋路，同時也大方保留了其餘未拼合的痕跡，讓留白成為作品的一部分。"
+      B3: "你反覆移動玉片，為每一段留下的位置作出選擇；金色線條沿著碎片邊緣展開，留下由你安排的古玉樣貌。",
+      B4: "你選擇把幾片玉石留在畫面裡，其他碎片仍在托盤。金色邊線與留白，一起成為作品的一部分。"
     },
     C: {
       C1: "這趟修復旅程剛開啟了溫柔的序章。哪怕只是一兩件器物的停留，你已經為自己留出了一段不被催促的時光；想繼續探索時，展廳隨時為你敞開。",
@@ -28,7 +28,7 @@ const GAME_DATA = {
     },
     T: {
       T1: "需要的話，可以先看操作說明；開始後也能再打開。",
-      T2: "你選了這一段裂痕補上金色紋路；其他痕跡也可以保留。",
+      T2: "你先把這片玉石放進畫面；金色線條沿著碎片邊緣展開，其他痕跡也可以保留。",
       T3: "現在的樣子已經可以呈現了。你可以先留下來，也可以繼續調整。",
       T4: "畫面又有了新的變化。想先看看目前的整體樣子嗎？",
       T5: "這次的作品和關鍵選擇已記下。你可以回看作品，也可以前往下一件。"
@@ -113,7 +113,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const app = {
   screen: "home", direction: "A0", current: null, assetCache: new Map(),
-  game: null, reference: true, pointer: null, canvasSize: { width: 0, height: 0 },
+  game: null, reference: false, pointer: null, canvasSize: { width: 0, height: 0 },
   store: loadStore(), tutorialSeen: false, pendingResult: null
 };
 
@@ -318,9 +318,19 @@ function makeVoronoiCells(imageCanvas, count) {
     const candidate = opaque[Math.floor(Math.random() * opaque.length)];
     points.push({ x: candidate.x + Math.random(), y: candidate.y + Math.random() });
   }
-  const cells = points.map((seed, index) => {
+  const rawCells = points.map((seed, index) => {
     let polygon = [{ x: 0, y: 0 }, { x: width, y: 0 }, { x: width, y: height }, { x: 0, y: height }];
     for (let j = 0; j < points.length; j++) if (j !== index) polygon = clipToBisector(polygon, seed, points[j]);
+    return { index, seed, polygon };
+  });
+  const edgeCache = new Map();
+  const cells = rawCells.map(({ index, seed, polygon: straightPolygon }) => {
+    const polygon = [];
+    for (let i = 0; i < straightPolygon.length; i++) {
+      const a = straightPolygon[i], b = straightPolygon[(i + 1) % straightPolygon.length];
+      const edge = makeShardedEdge(a, b, width, height, edgeCache);
+      polygon.push(...edge.slice(0, -1));
+    }
     const xs = polygon.map(point => point.x), ys = polygon.map(point => point.y);
     const bounds = { x: Math.max(0, Math.floor(Math.min(...xs))), y: Math.max(0, Math.floor(Math.min(...ys))),
       right: Math.min(width, Math.ceil(Math.max(...xs))), bottom: Math.min(height, Math.ceil(Math.max(...ys))) };
@@ -328,9 +338,37 @@ function makeVoronoiCells(imageCanvas, count) {
     const context = pieceCanvas.getContext("2d"); context.save(); context.beginPath();
     polygon.forEach((point, k) => k ? context.lineTo(point.x - bounds.x, point.y - bounds.y) : context.moveTo(point.x - bounds.x, point.y - bounds.y));
     context.closePath(); context.clip(); context.drawImage(imageCanvas, -bounds.x, -bounds.y); context.restore();
-    return { index, seed, polygon, bounds, canvas: pieceCanvas, placed: false, traySlot: null };
+    const seamCanvas = document.createElement("canvas"); seamCanvas.width = pieceCanvas.width; seamCanvas.height = pieceCanvas.height;
+    const seamContext = seamCanvas.getContext("2d"); seamContext.beginPath();
+    polygon.forEach((point, k) => k ? seamContext.lineTo(point.x - bounds.x, point.y - bounds.y) : seamContext.moveTo(point.x - bounds.x, point.y - bounds.y));
+    seamContext.closePath(); seamContext.strokeStyle = "#E5C170"; seamContext.lineWidth = 5; seamContext.lineJoin = "round"; seamContext.stroke();
+    seamContext.globalCompositeOperation = "destination-in"; seamContext.drawImage(pieceCanvas, 0, 0);
+    return { index, seed, polygon, bounds, canvas: pieceCanvas, seamCanvas, placed: false, traySlot: null, x: null, y: null };
   });
   return cells;
+}
+function makeShardedEdge(start, end, width, height, edgeCache) {
+  const round = point => ({ x: Number(point.x.toFixed(3)), y: Number(point.y.toFixed(3)) });
+  const p1 = round(start), p2 = round(end);
+  const keyOf = point => `${point.x},${point.y}`;
+  const forward = keyOf(p1) <= keyOf(p2), a = forward ? p1 : p2, b = forward ? p2 : p1;
+  const key = `${keyOf(a)}|${keyOf(b)}`;
+  if (!edgeCache.has(key)) {
+    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+    const pieces = Math.max(2, Math.min(9, Math.round(length / 38)));
+    const amplitude = Math.min(13, Math.min(width, height) * .025);
+    let hash = 2166136261;
+    for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+    const random = () => { hash = Math.imul(hash ^ hash >>> 15, 1 | hash); hash ^= hash + Math.imul(hash ^ hash >>> 7, 61 | hash); return ((hash ^ hash >>> 14) >>> 0) / 4294967296; };
+    const path = [a];
+    if (length > 26) for (let i = 1; i < pieces; i++) {
+      const t = i / pieces, offset = (random() - .5) * 2 * amplitude * Math.sin(Math.PI * t);
+      path.push({ x: a.x + dx * t - dy / length * offset, y: a.y + dy * t + dx / length * offset });
+    }
+    path.push(b); edgeCache.set(key, path);
+  }
+  const path = edgeCache.get(key);
+  return forward ? path : [...path].reverse();
 }
 function clipToBisector(polygon, a, b) {
   if (!polygon.length) return [];
@@ -352,16 +390,17 @@ function intersectLine(start, end, dStart, dEnd) {
 }
 
 async function enterWorkbench(artifact) {
-  app.current = artifact; app.reference = true; app.pointer = null;
+  app.current = artifact; app.reference = false; app.pointer = null; app.game = null; app.canvasSize = { width: 0, height: 0 };
   showScreen("workbench");
   byId("artifactTitle").textContent = artifact.name;
   byId("artifactPeriod").textContent = `${artifact.period} · 修復工作台`;
   byId("repairStatus").textContent = "修復進行中"; byId("repairStatus").classList.remove("ready");
-  byId("referenceButton").setAttribute("aria-pressed", "true");
+  byId("referenceButton").setAttribute("aria-pressed", "false");
   byId("companionLine").textContent = GAME_DATA.nodes.T.T1;
   try {
-    await loadArtifactImage(artifact);
-    app.game = { cells: app.assetCache.get(artifact.id).cells, readySeen: false, postReadyAdjustments: 0, removedAfterReady: 0, triggerT2: false, triggerT3: false, triggerT4: false, moved: 0 };
+    const asset = await loadArtifactImage(artifact);
+    asset.cells.forEach(cell => { cell.placed = false; cell.x = null; cell.y = null; cell.screenRect = null; cell.trayRect = null; });
+    app.game = { cells: asset.cells, readySeen: false, postReadyAdjustments: 0, removedAfterReady: 0, triggerT2: false, triggerT3: false, triggerT4: false, moved: 0 };
     resizeRepairCanvas();
     if (!app.tutorialSeen) { byId("tutorialModal").showModal(); app.tutorialSeen = true; }
   } catch (error) {
@@ -375,20 +414,27 @@ function resizeRepairCanvas() {
   if (!rect.width || !rect.height) return;
   const dpr = Math.min(2.5, window.devicePixelRatio || 1);
   canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+  const previous = app.canvasSize;
+  if (app.game && previous.width && previous.height) app.game.cells.forEach(cell => {
+    if (cell.placed) { cell.x *= rect.width / previous.width; cell.y *= rect.height / previous.height; }
+  });
   app.canvasSize = { width: rect.width, height: rect.height, dpr };
   const asset = app.current && app.assetCache.get(app.current.id);
   if (asset && app.game) {
-    const W = rect.width, H = rect.height, scale = Math.min(W * .66 / asset.width, H * .64 / asset.height);
+    const W = rect.width, H = rect.height, boardBottom = H * .655, scale = Math.min(W * .7 / asset.width, boardBottom * .8 / asset.height);
     const w = asset.width * scale, h = asset.height * scale;
-    app.game.target = { x: (W - w) / 2, y: Math.max(9, H * .025), w, h, scale };
+    app.game.pieceScale = scale;
+    app.game.boardBottom = boardBottom;
+    app.game.referenceRect = { x: (W - w) / 2, y: (boardBottom - h) / 2, w, h };
     arrangeTray(app.game.cells, W, H);
   }
+  app.pointer = null;
   drawWorkbench();
 }
 function arrangeTray(cells, W, H) {
   if (!cells) return;
   const count = cells.length, cols = count <= 5 ? count : 4, rows = Math.ceil(count / cols);
-  const top = H * .69, bottom = H - 5, bandH = (bottom - top) / rows;
+  const top = H * .69, bottom = H - 3, bandH = (bottom - top) / rows;
   cells.forEach((cell, index) => {
     const row = Math.floor(index / cols), col = index % cols, rowStart = row * cols;
     const inRow = Math.min(cols, count - rowStart), cellW = W / inRow, x = col * cellW;
@@ -403,55 +449,41 @@ function drawWorkbench() {
   const vignette = ctx.createRadialGradient(W / 2, H * .39, Math.min(W, H) * .08, W / 2, H * .4, Math.max(W, H) * .75);
   vignette.addColorStop(0, "#2c4d3d"); vignette.addColorStop(1, "#14251d"); ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
   if (!app.game || !app.current) return;
-  const asset = app.assetCache.get(app.current.id), target = app.game.target;
-  if (!asset || !target) return;
-  ctx.save(); ctx.strokeStyle = "#c6a15b40"; ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.strokeRect(10, 10, W - 20, H * .655 - 10); ctx.restore();
+  const asset = app.assetCache.get(app.current.id), boardBottom = app.game.boardBottom;
+  if (!asset || !boardBottom) return;
   ctx.save(); ctx.fillStyle = "#f2e9d755"; ctx.font = "11px 'Noto Serif TC', serif"; ctx.textAlign = "center"; ctx.fillText("宣紙托盤", W / 2, H * .69 - 7); ctx.restore();
   ctx.save(); ctx.fillStyle = "#f4efe609"; ctx.fillRect(0, H * .69, W, H * .31); ctx.strokeStyle = "#c5a05966"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H * .69); ctx.lineTo(W, H * .69); ctx.stroke(); ctx.restore();
   if (app.reference) {
-    ctx.save(); ctx.globalAlpha = .19; ctx.drawImage(asset.canvas, target.x, target.y, target.w, target.h);
-    ctx.strokeStyle = "#e8ddb5"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.strokeRect(target.x - 2, target.y - 2, target.w + 4, target.h + 4); ctx.restore();
+    const ref = app.game.referenceRect;
+    ctx.save(); ctx.globalAlpha = .16; ctx.drawImage(asset.canvas, ref.x, ref.y, ref.w, ref.h); ctx.restore();
   }
   const draggingCell = app.pointer?.cell || null;
-  app.game.cells.forEach(cell => { if (cell.placed && cell !== draggingCell) drawCellOnBoard(ctx, cell, target, false); });
-  if (draggingCell) drawDraggingCell(ctx, draggingCell, target);
+  app.game.cells.forEach(cell => { if (cell.placed && cell !== draggingCell) drawCellOnBoard(ctx, cell, app.game.pieceScale, false); });
+  if (draggingCell) drawCellOnBoard(ctx, draggingCell, app.game.pieceScale, true);
   const cells = app.game.cells;
   cells.forEach(cell => {
     if (cell.placed && cell !== draggingCell) return;
     if (cell === draggingCell) return;
-    drawTrayPiece(ctx, cell, asset);
+    drawTrayPiece(ctx, cell);
   });
-  if (draggingCell && app.pointer) drawDraggedPiece(ctx, draggingCell, app.pointer.x, app.pointer.y);
 }
-function drawCellOnBoard(ctx, cell, target, dragging) {
-  const dx = target.x + cell.bounds.x * target.scale, dy = target.y + cell.bounds.y * target.scale;
-  const dw = cell.canvas.width * target.scale, dh = cell.canvas.height * target.scale;
-  ctx.save(); ctx.drawImage(cell.canvas, dx, dy, dw, dh);
-  ctx.beginPath();
-  cell.polygon.forEach((point, index) => index ? ctx.lineTo(target.x + point.x * target.scale, target.y + point.y * target.scale) : ctx.moveTo(target.x + point.x * target.scale, target.y + point.y * target.scale));
-  ctx.closePath(); ctx.strokeStyle = "#E5C170"; ctx.lineWidth = dragging ? 1.5 : 2.2; ctx.shadowColor = "#e6b84e"; ctx.shadowBlur = dragging ? 0 : 6; ctx.stroke(); ctx.restore();
-  cell.screenRect = { x: dx, y: dy, w: dw, h: dh };
+function drawCellOnBoard(ctx, cell, scale, dragging) {
+  if (!Number.isFinite(cell.x) || !Number.isFinite(cell.y)) return;
+  const w = cell.canvas.width * scale, h = cell.canvas.height * scale, dx = cell.x - w / 2, dy = cell.y - h / 2;
+  ctx.save(); ctx.globalAlpha = dragging ? .94 : 1;
+  ctx.shadowColor = dragging ? "#050a078c" : "#e6b84e9c"; ctx.shadowBlur = dragging ? 13 : 3; ctx.shadowOffsetY = dragging ? 4 : 0;
+  ctx.drawImage(cell.canvas, dx, dy, w, h);
+  ctx.shadowBlur = dragging ? 7 : 5; ctx.drawImage(cell.seamCanvas, dx, dy, w, h); ctx.restore();
+  cell.screenRect = { x: dx, y: dy, w, h };
 }
-function drawDraggingCell(ctx, cell, target) {
-  if (cell.placed) { drawCellOnBoard(ctx, cell, target, true); return; }
-  const seedX = target.x + cell.seed.x * target.scale, seedY = target.y + cell.seed.y * target.scale;
-  if (Math.hypot(app.pointer.x - seedX, app.pointer.y - seedY) < 44) {
-    ctx.save(); ctx.beginPath(); ctx.arc(seedX, seedY, 16, 0, Math.PI * 2); ctx.strokeStyle = "#e5c170cc"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
-  }
-}
-function drawTrayPiece(ctx, cell, asset) {
+function drawTrayPiece(ctx, cell) {
   const slot = cell.traySlot; if (!slot) return;
   ctx.save(); ctx.fillStyle = "#f4efe60b"; ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
   ctx.strokeStyle = "#e1c78545"; ctx.setLineDash([2, 4]); ctx.lineWidth = 1; ctx.strokeRect(slot.x + 1, slot.y + 1, slot.w - 2, slot.h - 2);
   const maxW = slot.w * .75, maxH = slot.h * .71, scale = Math.min(maxW / cell.canvas.width, maxH / cell.canvas.height);
   const w = cell.canvas.width * scale, h = cell.canvas.height * scale, x = slot.x + (slot.w - w) / 2, y = slot.y + (slot.h - h) / 2;
-  ctx.shadowColor = "#080e0a99"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2; ctx.drawImage(cell.canvas, x, y, w, h); ctx.restore();
+  ctx.shadowColor = "#080e0a99"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2; ctx.drawImage(cell.canvas, x, y, w, h); ctx.shadowBlur = 1; ctx.drawImage(cell.seamCanvas, x, y, w, h); ctx.restore();
   cell.trayRect = { x: slot.x, y: slot.y, w: slot.w, h: slot.h, pieceX: x, pieceY: y, pieceW: w, pieceH: h };
-}
-function drawDraggedPiece(ctx, cell, x, y) {
-  const max = Math.min(app.canvasSize.width * .28, 110), scale = Math.min(max / cell.canvas.width, 76 / cell.canvas.height);
-  const w = cell.canvas.width * scale, h = cell.canvas.height * scale;
-  ctx.save(); ctx.shadowColor = "#080e0a99"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5; ctx.drawImage(cell.canvas, x - w / 2, y - h / 2, w, h); ctx.restore();
 }
 
 function pointerDown(event) {
@@ -469,53 +501,67 @@ function pointerDown(event) {
   }
   if (!cell) return;
   event.preventDefault(); canvas.setPointerCapture(event.pointerId);
-  app.pointer = { id: event.pointerId, cell, x, y, wasPlaced: cell.placed, startX: x, startY: y };
-  if (cell.placed) cell.placed = false;
+  app.pointer = { id: event.pointerId, cell, x, y, wasPlaced: cell.placed, startX: x, startY: y,
+    originalX: cell.x, originalY: cell.y, offsetX: cell.placed ? x - cell.x : 0, offsetY: cell.placed ? y - cell.y : 0 };
+  if (!cell.placed) { cell.x = x; cell.y = y; }
   drawWorkbench();
 }
 function pointerMove(event) {
   if (!app.pointer || app.pointer.id !== event.pointerId) return;
   event.preventDefault(); const rect = byId("repairCanvas").getBoundingClientRect();
-  app.pointer.x = event.clientX - rect.left; app.pointer.y = event.clientY - rect.top; drawWorkbench();
+  app.pointer.x = event.clientX - rect.left; app.pointer.y = event.clientY - rect.top;
+  app.pointer.cell.x = app.pointer.wasPlaced ? app.pointer.x - app.pointer.offsetX : app.pointer.x;
+  app.pointer.cell.y = app.pointer.wasPlaced ? app.pointer.y - app.pointer.offsetY : app.pointer.y;
+  drawWorkbench();
 }
 function pointerUp(event) {
   if (!app.pointer || app.pointer.id !== event.pointerId) return;
-  const drag = app.pointer, cell = drag.cell, target = app.game.target;
-  const aimX = target.x + cell.seed.x * target.scale, aimY = target.y + cell.seed.y * target.scale;
-  const distance = Math.hypot(drag.x - aimX, drag.y - aimY);
-  if (distance <= 36) {
-    cell.placed = true;
-    app.game.moved += 1;
-    if (app.game.readySeen) app.game.postReadyAdjustments += 1;
-    if (!app.game.triggerT2) { app.game.triggerT2 = true; byId("companionLine").textContent = GAME_DATA.nodes.T.T2; }
-    const anyPlaced = app.game.cells.some(piece => piece.placed);
-    if (anyPlaced && !app.game.triggerT3) {
-      app.game.triggerT3 = true; app.game.readySeen = true;
-      byId("companionLine").textContent = GAME_DATA.nodes.T.T3;
-      byId("repairStatus").textContent = "已可呈現"; byId("repairStatus").classList.add("ready");
-    } else if (app.game.readySeen && app.game.postReadyAdjustments === 2 && !app.game.triggerT4) {
-      app.game.triggerT4 = true; byId("companionLine").textContent = GAME_DATA.nodes.T.T4;
-    }
-  } else if (drag.wasPlaced && drag.y >= app.canvasSize.height * .69) {
+  const drag = app.pointer, cell = drag.cell, moved = Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 7;
+  const trayTop = app.canvasSize.height * .69;
+  if (drag.wasPlaced && moved && drag.y >= trayTop) {
     cell.placed = false;
+    cell.x = null; cell.y = null;
     if (app.game.readySeen) app.game.removedAfterReady += 1;
-  } else if (drag.wasPlaced) cell.placed = true;
+  } else if (drag.wasPlaced) {
+    cell.placed = true;
+    if (moved) registerPlacement();
+  } else if (moved && drag.y < trayTop) {
+    const scale = app.game.pieceScale, halfW = cell.canvas.width * scale / 2, halfH = cell.canvas.height * scale / 2;
+    cell.x = Math.max(halfW, Math.min(app.canvasSize.width - halfW, drag.x));
+    cell.y = Math.max(halfH, Math.min(app.game.boardBottom - halfH, drag.y));
+    cell.placed = true;
+    registerPlacement();
+  } else {
+    cell.placed = false; cell.x = null; cell.y = null;
+  }
   app.pointer = null; drawWorkbench();
+}
+function registerPlacement() {
+  app.game.moved += 1;
+  if (app.game.readySeen) app.game.postReadyAdjustments += 1;
+  if (!app.game.triggerT2) { app.game.triggerT2 = true; byId("companionLine").textContent = GAME_DATA.nodes.T.T2; }
+  if (!app.game.triggerT3) {
+    app.game.triggerT3 = true; app.game.readySeen = true;
+    byId("companionLine").textContent = GAME_DATA.nodes.T.T3;
+    byId("repairStatus").textContent = "已可呈現"; byId("repairStatus").classList.add("ready");
+  } else if (app.game.readySeen && app.game.postReadyAdjustments === 2 && !app.game.triggerT4) {
+    app.game.triggerT4 = true; byId("companionLine").textContent = GAME_DATA.nodes.T.T4;
+  }
 }
 function pointerCancel(event) {
   if (!app.pointer) return;
-  if (app.pointer.wasPlaced) app.pointer.cell.placed = true;
+  if (app.pointer.wasPlaced) {
+    app.pointer.cell.placed = true; app.pointer.cell.x = app.pointer.originalX; app.pointer.cell.y = app.pointer.originalY;
+  } else { app.pointer.cell.placed = false; app.pointer.cell.x = null; app.pointer.cell.y = null; }
   app.pointer = null; drawWorkbench();
 }
-function hitTestSetup() { /* hit boxes are recorded while painting each animation frame */ }
 function finishWorkbench() {
   if (!app.current || !app.game) return;
   byId("companionLine").textContent = GAME_DATA.nodes.T.T5;
   const placed = app.game.cells.filter(cell => cell.placed).length;
-  const allDone = placed === app.game.cells.length;
   let behavior = placed === 0 ? "B0" : "B4";
-  if (allDone || app.game.postReadyAdjustments >= 3) behavior = "B3";
-  else if (placed >= 2 && app.game.removedAfterReady > 0) behavior = "B4";
+  if (placed > 0 && app.game.postReadyAdjustments >= 3) behavior = "B3";
+  else if (placed >= 1 && app.game.removedAfterReady > 0) behavior = "B4";
   else if (app.game.readySeen && app.game.postReadyAdjustments >= 1) behavior = "B2";
   else if (app.game.readySeen) behavior = "B1";
   const entry = {
@@ -523,6 +569,8 @@ function finishWorkbench() {
     artifactId: app.current.id, direction: app.direction || "A0", behavior,
     placed, total: app.game.cells.length,
     placedIndices: app.game.cells.filter(cell => cell.placed).map(cell => cell.index),
+    layout: { width: app.canvasSize.width, height: app.canvasSize.height, pieceScale: app.game.pieceScale,
+      placements: app.game.cells.filter(cell => cell.placed).map(cell => ({ index: cell.index, x: cell.x, y: cell.y })) },
     timestamp: new Date().toISOString()
   };
   app.pendingResult = entry;
@@ -540,28 +588,24 @@ function renderResult(entry) {
   byId("resultFact").textContent = artifact.fact;
   byId("resultSymbolNote").textContent = artifact.note;
   byId("nextArtifactButton").textContent = "前往下一件 ›";
-  drawResultArtwork(artifact, entry.placedIndices || [], entry.total);
+  drawResultArtwork(artifact, entry);
 }
-function drawResultArtwork(artifact, placedIndices, totalCount) {
+function drawResultArtwork(artifact, entry) {
   const targetCanvas = byId("resultCanvas"), rect = targetCanvas.getBoundingClientRect();
-  if (!rect.width || !rect.height) { requestAnimationFrame(() => drawResultArtwork(artifact, placedCount, totalCount)); return; }
+  if (!rect.width || !rect.height) { requestAnimationFrame(() => drawResultArtwork(artifact, entry)); return; }
   const asset = app.assetCache.get(artifact.id); if (!asset) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1); targetCanvas.width = Math.round(rect.width * dpr); targetCanvas.height = Math.round(rect.height * dpr);
   const ctx = targetCanvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, rect.width, rect.height);
   ctx.fillStyle = "#e8dfcd"; ctx.fillRect(0, 0, rect.width, rect.height);
-  const scale = Math.min(rect.width * .78 / asset.width, rect.height * .82 / asset.height), w = asset.width * scale, h = asset.height * scale;
-  const x = (rect.width - w) / 2, y = (rect.height - h) / 2;
-  const placed = new Set(placedIndices);
-  asset.cells.forEach((cell, index) => {
-    if (!placed.has(index)) return;
-    ctx.save(); ctx.beginPath();
-    cell.polygon.forEach((point, k) => k ? ctx.lineTo(x + point.x * scale, y + point.y * scale) : ctx.moveTo(x + point.x * scale, y + point.y * scale));
-    ctx.closePath(); ctx.clip(); ctx.drawImage(asset.canvas, x, y, w, h); ctx.restore();
-    ctx.save(); ctx.beginPath();
-    cell.polygon.forEach((point, k) => k ? ctx.lineTo(x + point.x * scale, y + point.y * scale) : ctx.moveTo(x + point.x * scale, y + point.y * scale));
-    ctx.closePath(); ctx.strokeStyle = "#be8d37"; ctx.lineWidth = 1.8; ctx.stroke(); ctx.restore();
-  });
-  ctx.save(); ctx.strokeStyle = "#b48e4d"; ctx.setLineDash([4, 4]); ctx.strokeRect(x - 2, y - 2, w + 4, h + 4); ctx.restore();
+  const layout = entry.layout || { width: app.canvasSize.width, height: app.canvasSize.height, pieceScale: app.game?.pieceScale || 1, placements: [] };
+  const fit = Math.min(rect.width / layout.width, rect.height / layout.height), offsetX = (rect.width - layout.width * fit) / 2, offsetY = (rect.height - layout.height * fit) / 2;
+  for (const placement of layout.placements || []) {
+    const cell = asset.cells[placement.index]; if (!cell) continue;
+    const scale = layout.pieceScale * fit, w = cell.canvas.width * scale, h = cell.canvas.height * scale;
+    const x = offsetX + placement.x * fit - w / 2, y = offsetY + placement.y * fit - h / 2;
+    ctx.save(); ctx.shadowColor = "#b0853b70"; ctx.shadowBlur = 3; ctx.drawImage(cell.canvas, x, y, w, h);
+    ctx.shadowBlur = 4; ctx.drawImage(cell.seamCanvas, x, y, w, h); ctx.restore();
+  }
 }
 
 function showJourney() {
@@ -634,9 +678,9 @@ function bindEvents() {
   byId("referenceButton").addEventListener("click", () => { app.reference = !app.reference; byId("referenceButton").setAttribute("aria-pressed", String(app.reference)); drawWorkbench(); });
   byId("reshuffleButton").addEventListener("click", () => {
     if (!app.game) return;
-    app.game.cells.forEach(cell => { cell.placed = false; });
+    app.game.cells.forEach(cell => { cell.placed = false; cell.x = null; cell.y = null; });
     app.game.readySeen = false; app.game.postReadyAdjustments = 0; app.game.removedAfterReady = 0; app.game.triggerT2 = false; app.game.triggerT3 = false; app.game.triggerT4 = false; app.game.moved = 0;
-    app.reference = true; byId("referenceButton").setAttribute("aria-pressed", "true"); byId("repairStatus").textContent = "修復進行中"; byId("repairStatus").classList.remove("ready");
+    app.reference = false; byId("referenceButton").setAttribute("aria-pressed", "false"); byId("repairStatus").textContent = "修復進行中"; byId("repairStatus").classList.remove("ready");
     byId("companionLine").textContent = GAME_DATA.nodes.T.T1; drawWorkbench();
   });
   byId("finishButton").addEventListener("click", finishWorkbench);
@@ -659,7 +703,7 @@ function bindEvents() {
     if (app.screen === "hall") document.querySelectorAll(".collection-art canvas").forEach(canvas => {
       const artifact = GAME_DATA.artifacts.find(item => item.id === canvas.dataset.artifact); if (artifact) drawCollectionPreview(canvas, artifact);
     });
-    if (app.screen === "result" && app.pendingResult) drawResultArtwork(GAME_DATA.artifacts.find(item => item.id === app.pendingResult.artifactId), app.pendingResult.placedIndices || [], app.pendingResult.total);
+    if (app.screen === "result" && app.pendingResult) drawResultArtwork(GAME_DATA.artifacts.find(item => item.id === app.pendingResult.artifactId), app.pendingResult);
   });
   observer.observe(byId("canvasWrap")); observer.observe(byId("resultCanvas"));
   window.addEventListener("resize", () => { if (app.screen === "workbench") resizeRepairCanvas(); });

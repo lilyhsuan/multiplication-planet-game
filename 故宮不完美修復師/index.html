@@ -82,7 +82,7 @@
         </div>
         <div class="workbench-frame">
           <div class="workbench-canvas-wrap" id="canvasWrap">
-            <canvas id="repairCanvas" aria-label="玉器修復工作台，可拖曳碎片拼合"></canvas>
+            <canvas id="repairCanvas" aria-label="玉器修復工作台，可自由拖曳、移動玉器碎片"></canvas>
             <div class="canvas-corner corner-tl" aria-hidden="true"></div><div class="canvas-corner corner-tr" aria-hidden="true"></div>
             <div class="canvas-corner corner-bl" aria-hidden="true"></div><div class="canvas-corner corner-br" aria-hidden="true"></div>
             <button class="paper-label" id="tutorialAgainButton" type="button">查看操作</button>
@@ -90,13 +90,13 @@
           <div class="bench-lower">
             <div class="companion" aria-live="polite"><span class="companion-avatar" aria-hidden="true">炭</span><p id="companionLine"></p></div>
             <div class="bench-controls" aria-label="工作台操作">
-              <button class="tool-button" id="referenceButton" type="button" aria-pressed="true"><span aria-hidden="true">◉</span> 輪廓底圖參考</button>
+              <button class="tool-button" id="referenceButton" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> 輪廓底圖參考</button>
               <button class="tool-button" id="reshuffleButton" type="button"><span aria-hidden="true">⌘</span> 重新打散</button>
               <button class="finish-button" id="finishButton" type="button">完成呈獻 <span aria-hidden="true">›</span></button>
             </div>
           </div>
         </div>
-        <p class="canvas-hint">將托盤中的玉片拖到輪廓上即可拼合，也可拖回托盤保留留白。隨時都能完成呈獻。</p>
+        <p class="canvas-hint">玉片可在工作台上自由擺放，不會自動吸附。輪廓參考可自行開關；拖回托盤則保留留白。</p>
       </section>
 
       <section class="screen result-screen" id="resultScreen" aria-labelledby="resultTitle" hidden>
@@ -129,9 +129,9 @@
       <p class="eyebrow">WORKBENCH GUIDE</p><h2 id="tutorialTitle">讓玉片回到畫面裡</h2>
       <div class="tutorial-steps">
         <div class="tutorial-step"><svg viewBox="0 0 92 72" aria-hidden="true"><path d="M15 49 30 17 48 28 63 12 78 49Z" fill="#d8e0cb" stroke="#718473" stroke-width="2"/><path d="m20 43 19-8 13 12M48 28l3 19" fill="none" stroke="#c39240" stroke-width="3"/><path d="M15 57h63" stroke="#9c7842" stroke-width="2"/><circle cx="30" cy="58" r="4" fill="#2b4c7e"/><circle cx="48" cy="58" r="4" fill="#2b4c7e"/></svg><p><b>01　拖起碎片</b><span>從下方宣紙托盤，拖曳一片玉石。</span></p></div>
-        <div class="tutorial-step"><svg viewBox="0 0 92 72" aria-hidden="true"><path d="M15 49 30 17 48 28 63 12 78 49Z" fill="#d8e0cb" stroke="#718473" stroke-width="2"/><path d="m20 43 19-8 13 12M48 28l3 19" fill="none" stroke="#e5c170" stroke-width="3"/><path d="M47 40h25" stroke="#8c2d2d" stroke-width="2"/><path d="m66 34 7 6-7 6" fill="none" stroke="#8c2d2d" stroke-width="2"/></svg><p><b>02　靠近輪廓</b><span>放在對應位置，金色修補線便會亮起。</span></p></div>
+        <div class="tutorial-step"><svg viewBox="0 0 92 72" aria-hidden="true"><path d="M12 48 24 21 39 17 46 31 37 51Z" fill="#d8e0cb" stroke="#718473" stroke-width="2"/><path d="m22 44 14-14" fill="none" stroke="#e5c170" stroke-width="3"/><path d="m52 48 9-29 18 9 2 20Z" fill="#c9d5c0" stroke="#718473" stroke-width="2"/><path d="m57 42 12-11" fill="none" stroke="#e5c170" stroke-width="3"/><circle cx="47" cy="14" r="2" fill="#c5a059"/><circle cx="48" cy="58" r="2" fill="#c5a059"/></svg><p><b>02　自由擺放</b><span>放在你想呈現的位置；工作台不會自動吸附。</span></p></div>
       </div>
-      <p class="modal-note">拼合多少都可以隨時呈獻。想留下留白時，也能把已拼好的玉片拖回托盤。</p>
+      <p class="modal-note">碎片沿文物剪影裁切並保留透明外形。想參考整體輪廓時可開啟底圖；不需要對準固定位置。把玉片拖回托盤即可保留留白。</p>
       <div class="modal-actions"><button class="secondary-button" type="button" data-close="tutorialModal">知道了</button></div>
     </div>
   </dialog>
