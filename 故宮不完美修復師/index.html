@@ -53,6 +53,26 @@
         </div>
       </section>
 
+      <section class="screen persona-screen" id="personaScreen" aria-labelledby="personaTitle" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">YOUR RESTORATION ROLE</p>
+          <h1 id="personaTitle">帶著自己的步調入殿</h1>
+          <p>依照剛才的選擇，這趟旅程有一個象徵性的修復角色陪你開始。</p>
+        </div>
+        <article class="persona-intro ornate-frame">
+          <div class="persona-portrait" id="personaPortrait" aria-hidden="true"></div>
+          <div class="persona-copy">
+            <p class="persona-adjective" id="personaAdjective"></p>
+            <h2 id="personaRoleName"></h2>
+            <p id="personaDescription"></p>
+            <p class="persona-disclaimer">這是依本次選擇生成的遊戲角色，借用傳統修作職人的意象，不是固定的人格分類。</p>
+          </div>
+        </article>
+        <div class="section-actions">
+          <button class="primary-button" id="continueToHallButton" type="button">帶著這份心意入殿 <span aria-hidden="true">›</span></button>
+        </div>
+      </section>
+
       <section class="screen hall-screen" id="hallScreen" aria-labelledby="hallTitle" hidden>
         <div class="hall-banner ornate-frame">
           <div>
@@ -64,11 +84,7 @@
         </div>
         <div class="hall-toolbar">
           <p id="hallWhisper" class="hall-whisper">小炭在偏殿等你。</p>
-          <div class="hall-tools">
-            <button id="journeyButton" class="secondary-button" type="button" hidden>查看修復旅程總結</button>
-            <button id="exportButton" class="icon-button" type="button" aria-label="匯出修復紀錄" title="匯出修復紀錄">匯出紀錄</button>
-            <label class="icon-button import-label" for="importInput" title="匯入修復紀錄">匯入紀錄<input id="importInput" type="file" accept="application/json,.json" hidden></label>
-          </div>
+          <button id="journeyButton" class="secondary-button" type="button" hidden>查看修復旅程總結</button>
         </div>
         <div class="collection-grid" id="collectionGrid" aria-label="玉器藏品"></div>
         <p class="hall-footnote">修復紀錄只儲存在這部裝置的瀏覽器中。</p>
@@ -88,7 +104,28 @@
             <button class="paper-label" id="tutorialAgainButton" type="button">查看操作</button>
           </div>
           <div class="bench-lower">
-            <div class="companion" aria-live="polite"><span class="companion-avatar" aria-hidden="true">炭</span><p id="companionLine"></p></div>
+            <div class="companion" id="companion">
+              <div class="companion-stage" aria-hidden="true">
+                <span class="companion-spark spark-one">✦</span><span class="companion-spark spark-two">·</span><span class="companion-spark spark-three">✧</span>
+                <svg class="companion-figure" viewBox="0 0 120 108" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                  <ellipse cx="61" cy="99" rx="37" ry="6" fill="#0c1712" opacity=".22"/>
+                  <g fill="#252a25" stroke="#111914" stroke-width="2">
+                    <path d="M27 37q-13-8-16 3 1 8 11 10M93 39q15-9 17 3-1 8-12 11M35 22q-4-14 7-16 9 1 8 15M70 18Q72 4 83 6t7 16M87 68q16 2 14 13-6 7-17 0M28 68Q12 68 14 81q6 7 17 0"/>
+                    <path d="M23 55q0-28 22-34 23-11 43 3 18 13 15 39-1 23-22 31-27 10-48-3Q20 81 23 55Z"/>
+                    <circle cx="29" cy="34" r="7"/><circle cx="94" cy="36" r="7"/><circle cx="39" cy="78" r="8"/><circle cx="84" cy="80" r="8"/>
+                  </g>
+                  <path d="M38 63q22-13 46 0l-3 20q-20 10-40 0Z" fill="#547966" stroke="#b99958" stroke-width="2"/>
+                  <path d="m41 64 19 11 21-11" fill="none" stroke="#e4d09a" stroke-width="2"/>
+                  <circle cx="50" cy="53" r="5" fill="#f1dfb4"/><circle cx="72" cy="53" r="5" fill="#f1dfb4"/>
+                  <circle cx="51" cy="54" r="2.3" fill="#526f5e"/><circle cx="73" cy="54" r="2.3" fill="#526f5e"/>
+                  <path d="M57 62q4 4 8 0" fill="none" stroke="#d5b775" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M89 69q12 11 14 22l-5 2q-8-9-17-13" fill="#292c25" stroke="#111914" stroke-width="2"/>
+                  <path d="m101 89 4 10-5 2-5-9" fill="#b58a47" stroke="#60482c" stroke-width="2"/>
+                  <path d="M43 40q8-5 15-1m10 0q8-4 15 1" stroke="#5f6558" stroke-width="2" fill="none" opacity=".7"/>
+                </svg>
+              </div>
+              <div class="companion-bubble" aria-live="polite"><span class="companion-name">小炭・修補小幫手</span><p id="companionLine"></p><span class="bubble-flourish" aria-hidden="true">玉色如新　✦　自在拼合</span></div>
+            </div>
             <div class="bench-controls" aria-label="工作台操作">
               <button class="tool-button" id="referenceButton" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> 輪廓底圖參考</button>
               <button class="tool-button" id="reshuffleButton" type="button"><span aria-hidden="true">⌘</span> 重新打散</button>
@@ -102,7 +139,13 @@
       <section class="screen result-screen" id="resultScreen" aria-labelledby="resultTitle" hidden>
         <div class="result-heading"><p class="eyebrow">RESTORATION RECORD</p><h1 id="resultTitle">一件作品，一段停留</h1><p id="resultArtifactName"></p></div>
         <article class="result-card ornate-frame">
-          <div class="result-art-wrap"><canvas id="resultCanvas" aria-label="本次修復作品"></canvas><span class="result-art-label">金線為遊戲象徵</span></div>
+          <div class="result-side">
+            <div class="result-art-wrap"><canvas id="resultCanvas" aria-label="本次修復作品"></canvas><span class="result-art-label">金線為遊戲象徵</span></div>
+            <section class="result-persona" aria-label="本次旅程角色">
+              <div class="result-persona-portrait" id="resultPersonaPortrait" aria-hidden="true"></div>
+              <div><p class="persona-adjective" id="resultPersonaAdjective"></p><h2 id="resultPersonaName"></h2><p id="resultPersonaDescription"></p></div>
+            </section>
+          </div>
           <div class="result-copy">
             <section class="result-section"><h2>這件玉器</h2><p id="resultPoem"></p></section>
             <section class="result-section"><h2>這次的行動回顧</h2><p id="resultActionReview"></p><p class="direction-review" id="resultDirectionReview"></p></section>
@@ -121,6 +164,14 @@
     </main>
 
     <footer class="site-footer"><span>宮燈未熄，玉色長明</span><span aria-hidden="true">◆</span><span>一場以拼合與留白為題的互動體驗</span></footer>
+  </div>
+
+  <div class="gate-transition" id="gateTransition" aria-hidden="true" hidden>
+    <div class="gate-courtyard"></div>
+    <div class="gate-arch"></div>
+    <div class="gate-door gate-door-left"><span class="gate-rivet"></span></div>
+    <div class="gate-door gate-door-right"><span class="gate-rivet"></span></div>
+    <p class="gate-caption">宮門徐徐開啟</p>
   </div>
 
   <dialog class="modal" id="tutorialModal" aria-labelledby="tutorialTitle">

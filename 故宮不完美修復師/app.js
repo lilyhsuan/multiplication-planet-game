@@ -106,7 +106,20 @@ const GAME_DATA = {
 const STORAGE_KEY = "palaceRestorerJadeV1";
 const assetPromises = new Map();
 const DIRECTIONS = { overall: "A1", detail: "A2", complete: "A3", adapt: "A4" };
-const DIRECTION_NAMES = { A1: "整體安排", A2: "細節回看", A3: "照顧周全", A4: "依狀態調整", A0: "依自己的步調" };
+const ROLE_DATA = {
+  A0: { adjective: "自在", name: "玉作匠", description: "不趕工，也不設唯一的次序；照自己的步調安排玉片。", prop: "brush" },
+  A1: { adjective: "沉著", name: "修繕掌事", description: "先看整體，再依心中的次序安排手邊的修復工作。", prop: "scroll" },
+  A2: { adjective: "細察", name: "琢玉匠", description: "留意玉色與紋理，在細節之間尋找自在的擺放方式。", prop: "loupe" },
+  A3: { adjective: "周全", name: "護器匠", description: "多照看幾處，也替留白留下一席位置。", prop: "bowl" },
+  A4: { adjective: "靈巧", name: "鑲嵌匠", description: "跟著當下的手感調整，沒有固定陣列，也能成就一件作品。", prop: "tweezers" }
+};
+const ROLE_PROPS = {
+  brush: '<g transform="translate(28 110) rotate(-27)"><path d="M8 0h8v47l-4 10-4-10Z" fill="#b78943" stroke="#68492c" stroke-width="2"/><path d="M8 0h8M8 7h8" stroke="#eed08a" stroke-width="2"/><path d="m9 56 3 10 4-10" fill="#e7d4a8" stroke="#8c6c3b" stroke-width="2"/></g>',
+  scroll: '<g transform="translate(24 105)"><path d="M3 6q0-5 5-5h15v48H8q-5 0-5-5Z" fill="#eee3c9" stroke="#946f3b" stroke-width="3"/><path d="M8 1v48m10-36H10m8 9H10m8 9h-7" stroke="#a2814d" stroke-width="2"/><circle cx="4" cy="7" r="4" fill="#8c2d2d"/><circle cx="4" cy="44" r="4" fill="#8c2d2d"/></g>',
+  loupe: '<g transform="translate(22 108)"><circle cx="17" cy="16" r="13" fill="#dbe1d1" fill-opacity=".8" stroke="#a87e3d" stroke-width="4"/><path d="m27 27 15 20" stroke="#755330" stroke-width="6" stroke-linecap="round"/><path d="m11 13 7-5" stroke="#fff7df" stroke-width="3" stroke-linecap="round"/></g>',
+  bowl: '<g transform="translate(20 126)"><path d="M2 5q22 8 44 0l-6 20q-16 13-32 0Z" fill="#6f9983" stroke="#b18c4c" stroke-width="3"/><path d="M8 12q16 7 32 0M18 29h12" fill="none" stroke="#e4c87f" stroke-width="2"/><path d="M20 3V-5m8 8V-7" stroke="#537966" stroke-width="3"/></g>',
+  tweezers: '<g transform="translate(24 106) rotate(-13)"><path d="M7 0 16 43 21 61M25 0 16 43 21 61" fill="none" stroke="#a98548" stroke-width="4" stroke-linecap="round"/><path d="m19 59 2 8 3-8" fill="#d3b46b"/></g>'
+};
 const byId = id => document.getElementById(id);
 const screens = [...document.querySelectorAll(".screen")];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -114,7 +127,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const app = {
   screen: "home", direction: "A0", current: null, assetCache: new Map(),
   game: null, reference: false, pointer: null, canvasSize: { width: 0, height: 0 },
-  store: loadStore(), tutorialSeen: false, pendingResult: null
+  store: loadStore(), tutorialSeen: false, pendingResult: null, companionTimer: 0
 };
 
 function loadStore() {
@@ -163,9 +176,12 @@ function buildPretest() {
     const field = document.createElement("fieldset");
     field.className = "question-card";
     const legend = document.createElement("legend");
-    legend.className = "question-legend";
+    legend.className = "sr-only";
     legend.textContent = `第 ${qi + 1} 題`;
+    const title = document.createElement("div"); title.className = "question-heading";
+    const number = document.createElement("span"); number.className = "question-number"; number.textContent = `第 ${qi + 1} 題`;
     const heading = document.createElement("h2"); heading.textContent = question.text;
+    title.append(number, heading);
     const options = document.createElement("div"); options.className = "choice-list";
     question.options.forEach(([text, direction], oi) => {
       const label = document.createElement("label"); label.className = "choice-option";
@@ -175,7 +191,7 @@ function buildPretest() {
       const answer = document.createElement("span"); answer.textContent = text;
       label.append(radio, letter, answer); options.append(label);
     });
-    field.append(legend, heading, options); form.append(field);
+    field.append(legend, title, options); form.append(field);
   });
 }
 function updatePretestButton() {
@@ -192,8 +208,34 @@ function calculateDirection() {
 }
 function finishPretest(skipped) {
   app.direction = skipped ? "A0" : calculateDirection();
-  showScreen("hall"); renderHall();
-  if (!skipped) showMessage(`前測結果：${DIRECTION_NAMES[app.direction]}。\n\n${GAME_DATA.nodes.A[app.direction]}\n\n六件玉器都在同一座典藏大廳，請依照今天想停留的方向挑選。`, "入殿小箋");
+  if (skipped) { showScreen("hall"); renderHall(); return; }
+  renderPersonaScreen(); showScreen("persona");
+}
+function personaSvg(direction) {
+  const role = ROLE_DATA[direction] || ROLE_DATA.A0;
+  return `<svg viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg" focusable="false"><path d="M18 216V83Q18 20 90 12q72 8 72 71v133Z" fill="#d8c9a9" stroke="#9c7a45" stroke-width="2"/><path d="M31 216V85q0-47 59-54 59 7 59 54v131" fill="none" stroke="#eee0c3" stroke-width="2"/><path d="M48 216v-53q0-27 42-27t42 27v53Z" fill="#3d5143"/><path d="m49 168 41 16 41-16v48H49Z" fill="#26392f"/><path d="m66 143 24 41 24-41 13 19-17 20H70l-17-20Z" fill="#8b342b" stroke="#d0ac61" stroke-width="2"/><path d="M70 82q0-28 20-28t20 28v28q-9 16-20 16t-20-16Z" fill="#d9c5a4" stroke="#756247" stroke-width="2"/><path d="M65 78q-2-39 25-42 29 4 26 42l-8-10-6-18q-13 14-31 15Z" fill="#252821"/><path d="M59 205q-16-14-13-35l17 9 10 37m48-11q16-14 13-35l-17 9-10 37" fill="#34483b" stroke="#26392f" stroke-width="3"/><path d="M72 150h36" stroke="#d5b66a" stroke-width="2"/><circle cx="90" cy="177" r="3" fill="#d6b76e"/>${ROLE_PROPS[role.prop]}<path d="M33 216h114" stroke="#a67d3d" stroke-width="3"/></svg>`;
+}
+function renderPersonaScreen() {
+  const role = ROLE_DATA[app.direction] || ROLE_DATA.A0;
+  byId("personaPortrait").innerHTML = personaSvg(app.direction);
+  byId("personaAdjective").textContent = `${role.adjective}之心`;
+  byId("personaRoleName").textContent = `${role.adjective}的${role.name}`;
+  byId("personaDescription").textContent = role.description;
+}
+function beginJourney() {
+  const overlay = byId("gateTransition"), button = byId("startButton");
+  if (!overlay.hidden) return;
+  button.disabled = true; overlay.hidden = false; overlay.classList.remove("opening");
+  void overlay.offsetWidth; overlay.classList.add("opening");
+  let finished = false;
+  const enterPretest = () => {
+    if (finished) return;
+    finished = true; window.clearTimeout(fallback);
+    overlay.hidden = true; overlay.classList.remove("opening"); button.disabled = false;
+    showScreen("pretest");
+  };
+  const fallback = window.setTimeout(enterPretest, 1800);
+  overlay.addEventListener("animationend", event => { if (event.target === overlay) enterPretest(); }, { once: true });
 }
 
 function renderHall() {
@@ -214,7 +256,18 @@ function renderHall() {
     drawCollectionPreview(preview, artifact);
   }
   byId("journeyButton").hidden = app.store.completed.length === 0;
-  byId("hallWhisper").textContent = app.direction === "A0" ? "小炭在偏殿等你。" : `小炭已為你留好一張字條：${DIRECTION_NAMES[app.direction]}。`;
+  const role = ROLE_DATA[app.direction] || ROLE_DATA.A0;
+  byId("hallWhisper").textContent = app.direction === "A0" ? "小炭在偏殿等你，六件玉器都可以慢慢看。" : `小炭替你留了修復腰牌：${role.adjective}的${role.name}。`;
+}
+
+function setCompanionLine(text) {
+  const companion = byId("companion");
+  byId("companionLine").textContent = text;
+  companion.classList.remove("is-speaking");
+  void companion.offsetWidth;
+  companion.classList.add("is-speaking");
+  window.clearTimeout(app.companionTimer);
+  app.companionTimer = window.setTimeout(() => companion.classList.remove("is-speaking"), 2400);
 }
 
 function drawCollectionPreview(canvas, artifact) {
@@ -396,7 +449,7 @@ async function enterWorkbench(artifact) {
   byId("artifactPeriod").textContent = `${artifact.period} · 修復工作台`;
   byId("repairStatus").textContent = "修復進行中"; byId("repairStatus").classList.remove("ready");
   byId("referenceButton").setAttribute("aria-pressed", "false");
-  byId("companionLine").textContent = GAME_DATA.nodes.T.T1;
+  setCompanionLine(GAME_DATA.nodes.T.T1);
   try {
     const asset = await loadArtifactImage(artifact);
     asset.cells.forEach(cell => { cell.placed = false; cell.x = null; cell.y = null; cell.screenRect = null; cell.trayRect = null; });
@@ -539,13 +592,13 @@ function pointerUp(event) {
 function registerPlacement() {
   app.game.moved += 1;
   if (app.game.readySeen) app.game.postReadyAdjustments += 1;
-  if (!app.game.triggerT2) { app.game.triggerT2 = true; byId("companionLine").textContent = GAME_DATA.nodes.T.T2; }
+  if (!app.game.triggerT2) { app.game.triggerT2 = true; setCompanionLine(GAME_DATA.nodes.T.T2); }
   if (!app.game.triggerT3) {
     app.game.triggerT3 = true; app.game.readySeen = true;
-    byId("companionLine").textContent = GAME_DATA.nodes.T.T3;
+    setCompanionLine(GAME_DATA.nodes.T.T3);
     byId("repairStatus").textContent = "已可呈現"; byId("repairStatus").classList.add("ready");
   } else if (app.game.readySeen && app.game.postReadyAdjustments === 2 && !app.game.triggerT4) {
-    app.game.triggerT4 = true; byId("companionLine").textContent = GAME_DATA.nodes.T.T4;
+    app.game.triggerT4 = true; setCompanionLine(GAME_DATA.nodes.T.T4);
   }
 }
 function pointerCancel(event) {
@@ -557,7 +610,7 @@ function pointerCancel(event) {
 }
 function finishWorkbench() {
   if (!app.current || !app.game) return;
-  byId("companionLine").textContent = GAME_DATA.nodes.T.T5;
+  setCompanionLine(GAME_DATA.nodes.T.T5);
   const placed = app.game.cells.filter(cell => cell.placed).length;
   let behavior = placed === 0 ? "B0" : "B4";
   if (placed > 0 && app.game.postReadyAdjustments >= 3) behavior = "B3";
@@ -581,7 +634,12 @@ function finishWorkbench() {
 
 function renderResult(entry) {
   const artifact = GAME_DATA.artifacts.find(item => item.id === entry.artifactId);
+  const role = ROLE_DATA[entry.direction] || ROLE_DATA.A0;
   byId("resultArtifactName").textContent = artifact.name;
+  byId("resultPersonaPortrait").innerHTML = personaSvg(entry.direction);
+  byId("resultPersonaAdjective").textContent = `${role.adjective}之心`;
+  byId("resultPersonaName").textContent = `${role.adjective}的${role.name}`;
+  byId("resultPersonaDescription").textContent = role.description;
   byId("resultPoem").textContent = artifact.poem;
   byId("resultActionReview").textContent = GAME_DATA.nodes.B[entry.behavior];
   byId("resultDirectionReview").textContent = GAME_DATA.nodes.A[entry.direction] || GAME_DATA.nodes.A.A0;
@@ -597,12 +655,29 @@ function drawResultArtwork(artifact, entry) {
   const dpr = Math.min(2, window.devicePixelRatio || 1); targetCanvas.width = Math.round(rect.width * dpr); targetCanvas.height = Math.round(rect.height * dpr);
   const ctx = targetCanvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, rect.width, rect.height);
   ctx.fillStyle = "#e8dfcd"; ctx.fillRect(0, 0, rect.width, rect.height);
-  const layout = entry.layout || { width: app.canvasSize.width, height: app.canvasSize.height, pieceScale: app.game?.pieceScale || 1, placements: [] };
-  const fit = Math.min(rect.width / layout.width, rect.height / layout.height), offsetX = (rect.width - layout.width * fit) / 2, offsetY = (rect.height - layout.height * fit) / 2;
-  for (const placement of layout.placements || []) {
-    const cell = asset.cells[placement.index]; if (!cell) continue;
-    const scale = layout.pieceScale * fit, w = cell.canvas.width * scale, h = cell.canvas.height * scale;
-    const x = offsetX + placement.x * fit - w / 2, y = offsetY + placement.y * fit - h / 2;
+  const layout = entry.layout || { pieceScale: app.game?.pieceScale || 1, placements: [] };
+  const pieces = (layout.placements || []).map(placement => {
+    const cell = asset.cells[placement.index];
+    if (!cell) return null;
+    const width = cell.canvas.width * layout.pieceScale, height = cell.canvas.height * layout.pieceScale;
+    return { cell, x: placement.x, y: placement.y, width, height };
+  }).filter(Boolean);
+  if (!pieces.length) {
+    const scale = Math.min(rect.width * .72 / asset.width, rect.height * .72 / asset.height);
+    ctx.save(); ctx.globalAlpha = .42;
+    ctx.drawImage(asset.canvas, (rect.width - asset.width * scale) / 2, (rect.height - asset.height * scale) / 2, asset.width * scale, asset.height * scale);
+    ctx.restore(); return;
+  }
+  const bounds = pieces.reduce((box, piece) => ({
+    minX: Math.min(box.minX, piece.x - piece.width / 2), minY: Math.min(box.minY, piece.y - piece.height / 2),
+    maxX: Math.max(box.maxX, piece.x + piece.width / 2), maxY: Math.max(box.maxY, piece.y + piece.height / 2)
+  }), { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
+  const fit = Math.min((rect.width - 34) / (bounds.maxX - bounds.minX || 1), (rect.height - 34) / (bounds.maxY - bounds.minY || 1));
+  const originX = (rect.width - (bounds.maxX - bounds.minX) * fit) / 2 - bounds.minX * fit;
+  const originY = (rect.height - (bounds.maxY - bounds.minY) * fit) / 2 - bounds.minY * fit;
+  for (const piece of pieces) {
+    const { cell } = piece, scale = layout.pieceScale * fit, w = cell.canvas.width * scale, h = cell.canvas.height * scale;
+    const x = originX + piece.x * fit - w / 2, y = originY + piece.y * fit - h / 2;
     ctx.save(); ctx.shadowColor = "#b0853b70"; ctx.shadowBlur = 3; ctx.drawImage(cell.canvas, x, y, w, h);
     ctx.shadowBlur = 4; ctx.drawImage(cell.seamCanvas, x, y, w, h); ctx.restore();
   }
@@ -630,31 +705,6 @@ function showJourney() {
   const endingCode = count >= GAME_DATA.artifacts.length ? "C3" : count >= 3 ? "C2" : "C1";
   byId("journeyEnding").textContent = GAME_DATA.nodes.C[endingCode]; showScreen("journey");
 }
-function exportHistory() {
-  const data = { schema: "palace-restorer-jade", version: 1, exportedAt: new Date().toISOString(), ...app.store };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = "故宮不完美修復師_修復紀錄.json"; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1200);
-}
-function importHistory(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const incoming = JSON.parse(reader.result);
-      if (incoming.schema !== "palace-restorer-jade" || incoming.version !== 1 || !Array.isArray(incoming.history) || !Array.isArray(incoming.completed)) throw new Error("檔案格式不符。");
-      const valid = incoming.history.filter(entry => entry && GAME_DATA.artifacts.some(item => item.id === entry.artifactId) && GAME_DATA.nodes.B[entry.behavior] && GAME_DATA.nodes.A[entry.direction]);
-      const merged = new Map([...app.store.history, ...valid].map(entry => [entry.id, entry]));
-      app.store.history = [...merged.values()].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)).slice(-100);
-      app.store.completed = [...new Set([...app.store.completed, ...incoming.completed.filter(id => GAME_DATA.artifacts.some(item => item.id === id)), ...app.store.history.map(item => item.artifactId)])];
-      saveStore(); renderHall(); showMessage(`已匯入 ${valid.length} 筆修復紀錄。`, "紀錄已收妥");
-    } catch (error) { showMessage(`無法匯入這份修復紀錄。${error.message ? `\n${error.message}` : ""}`, "檔案格式不符"); }
-    byId("importInput").value = "";
-  };
-  reader.readAsText(file, "utf-8");
-}
-
 function useOptionalKenneyAssets() {
   const frame = new Image();
   frame.onload = () => document.documentElement.style.setProperty("--ornate-frame", 'url("./assets/kenney/borders/border-ornate.png")');
@@ -668,11 +718,12 @@ function useOptionalKenneyAssets() {
 }
 
 function bindEvents() {
-  byId("startButton").addEventListener("click", () => showScreen("pretest"));
+  byId("startButton").addEventListener("click", beginJourney);
   byId("skipPretestButton").addEventListener("click", () => finishPretest(true));
   byId("pretestBackButton").addEventListener("click", () => showScreen("home"));
   byId("pretestSkipButton").addEventListener("click", () => finishPretest(true));
   byId("enterHallButton").addEventListener("click", () => finishPretest(false));
+  byId("continueToHallButton").addEventListener("click", () => { showScreen("hall"); renderHall(); });
   byId("designInfoButton").addEventListener("click", () => byId("designModal").showModal());
   byId("backToHallButton").addEventListener("click", () => { showScreen("hall"); renderHall(); });
   byId("referenceButton").addEventListener("click", () => { app.reference = !app.reference; byId("referenceButton").setAttribute("aria-pressed", String(app.reference)); drawWorkbench(); });
@@ -681,7 +732,7 @@ function bindEvents() {
     app.game.cells.forEach(cell => { cell.placed = false; cell.x = null; cell.y = null; });
     app.game.readySeen = false; app.game.postReadyAdjustments = 0; app.game.removedAfterReady = 0; app.game.triggerT2 = false; app.game.triggerT3 = false; app.game.triggerT4 = false; app.game.moved = 0;
     app.reference = false; byId("referenceButton").setAttribute("aria-pressed", "false"); byId("repairStatus").textContent = "修復進行中"; byId("repairStatus").classList.remove("ready");
-    byId("companionLine").textContent = GAME_DATA.nodes.T.T1; drawWorkbench();
+    setCompanionLine(GAME_DATA.nodes.T.T1); drawWorkbench();
   });
   byId("finishButton").addEventListener("click", finishWorkbench);
   byId("tutorialAgainButton").addEventListener("click", () => byId("tutorialModal").showModal());
@@ -693,8 +744,6 @@ function bindEvents() {
   });
   byId("journeyButton").addEventListener("click", showJourney);
   byId("journeyHallButton").addEventListener("click", () => { showScreen("hall"); renderHall(); });
-  byId("exportButton").addEventListener("click", exportHistory);
-  byId("importInput").addEventListener("change", event => importHistory(event.target.files?.[0]));
   const canvas = byId("repairCanvas");
   canvas.addEventListener("pointerdown", pointerDown); canvas.addEventListener("pointermove", pointerMove);
   canvas.addEventListener("pointerup", pointerUp); canvas.addEventListener("pointercancel", pointerCancel); canvas.addEventListener("lostpointercapture", pointerCancel);
