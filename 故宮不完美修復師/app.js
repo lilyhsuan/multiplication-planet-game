@@ -361,7 +361,7 @@ async function enterWorkbench(artifact) {
   byId("companionLine").textContent = GAME_DATA.nodes.T.T1;
   try {
     await loadArtifactImage(artifact);
-    app.game = { cells: app.assetCache.get(artifact.id).cells, readySeen: false, postReadyAdjustments: 0, triggerT2: false, triggerT3: false, triggerT4: false, moved: 0 };
+    app.game = { cells: app.assetCache.get(artifact.id).cells, readySeen: false, postReadyAdjustments: 0, removedAfterReady: 0, triggerT2: false, triggerT3: false, triggerT4: false, moved: 0 };
     resizeRepairCanvas();
     if (!app.tutorialSeen) { byId("tutorialModal").showModal(); app.tutorialSeen = true; }
   } catch (error) {
@@ -496,6 +496,9 @@ function pointerUp(event) {
     } else if (app.game.readySeen && app.game.postReadyAdjustments === 2 && !app.game.triggerT4) {
       app.game.triggerT4 = true; byId("companionLine").textContent = GAME_DATA.nodes.T.T4;
     }
+  } else if (drag.wasPlaced && drag.y >= app.canvasSize.height * .69) {
+    cell.placed = false;
+    if (app.game.readySeen) app.game.removedAfterReady += 1;
   } else if (drag.wasPlaced) cell.placed = true;
   app.pointer = null; drawWorkbench();
 }
@@ -512,6 +515,7 @@ function finishWorkbench() {
   const allDone = placed === app.game.cells.length;
   let behavior = placed === 0 ? "B0" : "B4";
   if (allDone || app.game.postReadyAdjustments >= 3) behavior = "B3";
+  else if (placed >= 2 && app.game.removedAfterReady > 0) behavior = "B4";
   else if (app.game.readySeen && app.game.postReadyAdjustments >= 1) behavior = "B2";
   else if (app.game.readySeen) behavior = "B1";
   const entry = {
@@ -631,7 +635,7 @@ function bindEvents() {
   byId("reshuffleButton").addEventListener("click", () => {
     if (!app.game) return;
     app.game.cells.forEach(cell => { cell.placed = false; });
-    app.game.readySeen = false; app.game.postReadyAdjustments = 0; app.game.triggerT2 = false; app.game.triggerT3 = false; app.game.triggerT4 = false; app.game.moved = 0;
+    app.game.readySeen = false; app.game.postReadyAdjustments = 0; app.game.removedAfterReady = 0; app.game.triggerT2 = false; app.game.triggerT3 = false; app.game.triggerT4 = false; app.game.moved = 0;
     app.reference = true; byId("referenceButton").setAttribute("aria-pressed", "true"); byId("repairStatus").textContent = "修復進行中"; byId("repairStatus").classList.remove("ready");
     byId("companionLine").textContent = GAME_DATA.nodes.T.T1; drawWorkbench();
   });
