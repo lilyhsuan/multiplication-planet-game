@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1C2B24">
+  <meta name="description" content="走進古宮修復室，親手拼合六件玉器，為保留的痕跡添上一道象徵性的金線。">
+  <title>故宮不完美修復師｜玉器修復室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="回到修復室首頁" data-route="home"><span class="brand-mark" aria-hidden="true">宮</span><span>故宮不完美修復師</span></a>
+      <button class="quiet-button" id="designInfoButton" type="button">設計理念</button>
+    </header>
+
+    <main>
+      <section class="screen home-screen active" id="homeScreen" aria-labelledby="homeTitle">
+        <div class="home-art" aria-hidden="true">
+          <div class="roof roof-back"></div><div class="roof roof-front"></div>
+          <div class="hallway"><span class="door door-one"></span><span class="door door-two"></span><span class="door door-three"></span></div>
+          <div class="stone-path"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="lantern lantern-left">✦</div><div class="lantern lantern-right">✦</div>
+        </div>
+        <div class="home-copy ornate-frame">
+          <p class="eyebrow">PALACE JADE RESTORATION ROOM</p>
+          <h1 id="homeTitle">故宮不完美修復師</h1>
+          <p class="home-subtitle">宮門已開，六件古玉靜候一雙願意停留的手。</p>
+          <p class="home-note">在宣紙與墨綠之間，拾起玉石碎片。金色修補線只是遊戲裡的象徵，留下的痕跡，也能成為作品的一部分。</p>
+          <div class="home-actions">
+            <button class="primary-button" id="startButton" type="button">開始一段修復旅程 <span aria-hidden="true">›</span></button>
+            <button class="text-button" id="skipPretestButton" type="button">略過前測，直接入殿</button>
+          </div>
+          <div class="home-footer"><span>玉器修復室</span><span aria-hidden="true">◆</span><span>依自己的步調即可</span></div>
+        </div>
+      </section>
+
+      <section class="screen pretest-screen" id="pretestScreen" aria-labelledby="pretestTitle" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">入殿前的小停留</p>
+          <h1 id="pretestTitle">此刻，你會怎麼選？</h1>
+          <p>依照直覺選擇即可。這些選項不分高下，也不會替你貼上標籤。</p>
+        </div>
+        <form id="pretestForm" class="question-list"></form>
+        <div class="section-actions">
+          <button class="secondary-button" id="pretestBackButton" type="button">返回</button>
+          <button class="primary-button" id="enterHallButton" type="button" disabled>完成前測，進入典藏大廳</button>
+          <button class="text-button" id="pretestSkipButton" type="button">略過前測</button>
+        </div>
+      </section>
+
+      <section class="screen hall-screen" id="hallScreen" aria-labelledby="hallTitle" hidden>
+        <div class="hall-banner ornate-frame">
+          <div>
+            <p class="eyebrow">IMPERIAL JADE GALLERY</p>
+            <h1 id="hallTitle">典藏大廳</h1>
+            <p>六件玉器已陳列於此。挑一件開始，或回來繼續尚未修復的作品。</p>
+          </div>
+          <div class="hall-seal" aria-hidden="true"><span>內廷</span><b>珍藏</b></div>
+        </div>
+        <div class="hall-toolbar">
+          <p id="hallWhisper" class="hall-whisper">小炭在偏殿等你。</p>
+          <div class="hall-tools">
+            <button id="journeyButton" class="secondary-button" type="button" hidden>查看修復旅程總結</button>
+            <button id="exportButton" class="icon-button" type="button" aria-label="匯出修復紀錄" title="匯出修復紀錄">匯出紀錄</button>
+            <label class="icon-button import-label" for="importInput" title="匯入修復紀錄">匯入紀錄<input id="importInput" type="file" accept="application/json,.json" hidden></label>
+          </div>
+        </div>
+        <div class="collection-grid" id="collectionGrid" aria-label="玉器藏品"></div>
+        <p class="hall-footnote">修復紀錄只儲存在這部裝置的瀏覽器中。</p>
+      </section>
+
+      <section class="screen workbench-screen" id="workbenchScreen" aria-labelledby="artifactTitle" hidden>
+        <div class="workbench-heading">
+          <button class="back-button" id="backToHallButton" type="button" aria-label="回典藏大廳">‹ <span>典藏大廳</span></button>
+          <div class="artifact-heading-copy"><p class="eyebrow" id="artifactPeriod"></p><h1 id="artifactTitle"></h1></div>
+          <span class="repair-status" id="repairStatus" aria-live="polite">修復進行中</span>
+        </div>
+        <div class="workbench-frame">
+          <div class="workbench-canvas-wrap" id="canvasWrap">
+            <canvas id="repairCanvas" aria-label="玉器修復工作台，可拖曳碎片拼合"></canvas>
+            <div class="canvas-corner corner-tl" aria-hidden="true"></div><div class="canvas-corner corner-tr" aria-hidden="true"></div>
+            <div class="canvas-corner corner-bl" aria-hidden="true"></div><div class="canvas-corner corner-br" aria-hidden="true"></div>
+            <button class="paper-label" id="tutorialAgainButton" type="button">查看操作</button>
+          </div>
+          <div class="bench-lower">
+            <div class="companion" aria-live="polite"><span class="companion-avatar" aria-hidden="true">炭</span><p id="companionLine"></p></div>
+            <div class="bench-controls" aria-label="工作台操作">
+              <button class="tool-button" id="referenceButton" type="button" aria-pressed="true"><span aria-hidden="true">◉</span> 輪廓底圖參考</button>
+              <button class="tool-button" id="reshuffleButton" type="button"><span aria-hidden="true">⌘</span> 重新打散</button>
+              <button class="finish-button" id="finishButton" type="button">完成呈獻 <span aria-hidden="true">›</span></button>
+            </div>
+          </div>
+        </div>
+        <p class="canvas-hint">將下方的玉石碎片拖曳至輪廓相應的位置。拼上第一片後，就可以隨時完成呈獻。</p>
+      </section>
+
+      <section class="screen result-screen" id="resultScreen" aria-labelledby="resultTitle" hidden>
+        <div class="result-heading"><p class="eyebrow">RESTORATION RECORD</p><h1 id="resultTitle">一件作品，一段停留</h1><p id="resultArtifactName"></p></div>
+        <article class="result-card ornate-frame">
+          <div class="result-art-wrap"><canvas id="resultCanvas" aria-label="本次修復作品"></canvas><span class="result-art-label">金線為遊戲象徵</span></div>
+          <div class="result-copy">
+            <section class="result-section"><h2>這件玉器</h2><p id="resultPoem"></p></section>
+            <section class="result-section"><h2>這次的行動回顧</h2><p id="resultActionReview"></p><p class="direction-review" id="resultDirectionReview"></p></section>
+            <section class="result-section knowledge-section"><h2>典藏小檔案</h2><p id="resultFact"></p><p class="symbol-note" id="resultSymbolNote"></p></section>
+            <div class="result-actions"><button class="secondary-button" id="resultHallButton" type="button">返回典藏大廳</button><button class="primary-button" id="nextArtifactButton" type="button">前往下一件 <span aria-hidden="true">›</span></button></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="screen journey-screen" id="journeyScreen" aria-labelledby="journeyTitle" hidden>
+        <div class="section-heading"><p class="eyebrow">A QUIET RESTORATION JOURNEY</p><h1 id="journeyTitle">修復旅程總結</h1><p>依完成時間回看每次作品與留下的選擇。</p></div>
+        <div id="journeyEntries" class="journey-entries"></div>
+        <div class="journey-ending ornate-frame"><p id="journeyEnding"></p></div>
+        <div class="section-actions"><button class="primary-button" id="journeyHallButton" type="button">返回典藏大廳</button></div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>宮燈未熄，玉色長明</span><span aria-hidden="true">◆</span><span>一場以拼合與留白為題的互動體驗</span></footer>
+  </div>
+
+  <dialog class="modal" id="tutorialModal" aria-labelledby="tutorialTitle">
+    <div class="modal-content ornate-frame">
+      <button class="modal-close" type="button" data-close="tutorialModal" aria-label="關閉說明">×</button>
+      <p class="eyebrow">WORKBENCH GUIDE</p><h2 id="tutorialTitle">讓玉片回到畫面裡</h2>
+      <div class="tutorial-steps">
+        <div class="tutorial-step"><svg viewBox="0 0 92 72" aria-hidden="true"><path d="M15 49 30 17 48 28 63 12 78 49Z" fill="#d8e0cb" stroke="#718473" stroke-width="2"/><path d="m20 43 19-8 13 12M48 28l3 19" fill="none" stroke="#c39240" stroke-width="3"/><path d="M15 57h63" stroke="#9c7842" stroke-width="2"/><circle cx="30" cy="58" r="4" fill="#2b4c7e"/><circle cx="48" cy="58" r="4" fill="#2b4c7e"/></svg><p><b>01　拖起碎片</b><span>從下方宣紙托盤，拖曳一片玉石。</span></p></div>
+        <div class="tutorial-step"><svg viewBox="0 0 92 72" aria-hidden="true"><path d="M15 49 30 17 48 28 63 12 78 49Z" fill="#d8e0cb" stroke="#718473" stroke-width="2"/><path d="m20 43 19-8 13 12M48 28l3 19" fill="none" stroke="#e5c170" stroke-width="3"/><path d="M47 40h25" stroke="#8c2d2d" stroke-width="2"/><path d="m66 34 7 6-7 6" fill="none" stroke="#8c2d2d" stroke-width="2"/></svg><p><b>02　靠近輪廓</b><span>放在對應位置，金色修補線便會亮起。</span></p></div>
+      </div>
+      <p class="modal-note">拼合多少都可以隨時呈獻。未拼上的留白，也會留在你的作品裡。</p>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-close="tutorialModal">知道了</button></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="designModal" aria-labelledby="designModalTitle">
+    <div class="modal-content ornate-frame design-content">
+      <button class="modal-close" type="button" data-close="designModal" aria-label="關閉設計理念">×</button>
+      <p class="eyebrow">DESIGN NOTES</p><h2 id="designModalTitle">設計理念</h2>
+      <p>這段體驗把修復拆成「挑選、拼合、停手、回看」幾個可自由決定的動作；不設倒數、分數或完成門檻，讓每個人都能依照當下狀態留在想停留的位置。</p>
+      <h3>遊戲化概念與實際做法</h3>
+      <div class="table-scroll"><table><thead><tr><th>概念</th><th>遊戲中的做法</th></tr></thead><tbody>
+        <tr><td>自主選擇</td><td>可跳過前測；六件藏品自由挑選；隨時完成呈獻。</td></tr>
+        <tr><td>可見的進展</td><td>金線隨拼合出現，「已可呈現」只描述當前狀態，不是分數。</td></tr>
+        <tr><td>行動回看</td><td>成果卡依實際拼合與停手時機回顧這次選擇。</td></tr>
+        <tr><td>保留未完成</td><td>未拼合碎片以留白保存在作品裡，沒有鎖定或懲罰。</td></tr>
+        <tr><td>循序探索</td><td>典藏大廳保存已修復藏品與修復旅程摘要。</td></tr>
+      </tbody></table></div>
+      <p class="source-note"><b>資料說明：</b>文物名稱、介紹與遊戲文案依隨附企劃及 Excel 內容整理。故宮 Open Data 為後續可查閱的公開資料來源；本版本未連線擷取資料。遊戲金繼線為象徵性設計，不代表文物的歷史修復方式。</p>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-close="designModal">返回遊戲</button></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="messageModal" aria-labelledby="messageTitle">
+    <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="messageModal" aria-label="關閉">×</button><p class="eyebrow">PALACE NOTE</p><h2 id="messageTitle">小炭的信</h2><div id="messageBody" class="message-body"></div><div class="modal-actions"><button class="primary-button" type="button" data-close="messageModal">收下這封信</button></div></div>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
