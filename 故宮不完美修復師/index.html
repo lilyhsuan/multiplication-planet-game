@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261214-2">
+  <link rel="stylesheet" href="./style.css?v=20261215-1">
 </head>
 <body>
   <div class="page-shell">
@@ -87,7 +87,7 @@
           <button id="journeyButton" class="secondary-button" type="button" hidden>查看修復旅程總結</button>
         </div>
         <div class="collection-grid" id="collectionGrid" aria-label="玉器藏品"></div>
-        <p class="hall-footnote">修復紀錄只儲存在這部裝置的瀏覽器中。</p>
+        <p class="hall-footnote">本次開啟期間會保留收藏狀態；重新整理頁面後將重新開始。</p>
       </section>
 
       <section class="screen workbench-screen" id="workbenchScreen" aria-labelledby="artifactTitle" hidden>
@@ -98,7 +98,22 @@
         </div>
         <div class="workbench-frame">
           <div class="workbench-canvas-wrap" id="canvasWrap">
-            <canvas id="repairCanvas" aria-label="玉器修復工作台，可自由拖曳、移動玉器碎片"></canvas>
+            <canvas id="repairCanvas" tabindex="0" aria-label="玉器修復工作台，可自由拖曳、移動玉器碎片"></canvas>
+            <div class="ready-prompt" id="readyPrompt" hidden>
+              <div class="ready-prompt-scrim" aria-hidden="true"></div>
+              <section class="ready-prompt-card" role="dialog" aria-modal="false" aria-labelledby="readyPromptTitle" aria-describedby="readyPromptDescription">
+                <div class="ready-mascot" id="readyMascot" aria-hidden="true"></div>
+                <div class="ready-prompt-content">
+                  <p class="eyebrow">小炭的呈獻小箋</p>
+                  <h2 id="readyPromptTitle">現在的樣子已經可以呈現了。</h2>
+                  <p id="readyPromptDescription">你可以直接放入典藏櫃，或繼續調整玉片的位置。</p>
+                  <div class="ready-prompt-actions">
+                    <button class="secondary-button" id="readyContinueButton" type="button">繼續修復</button>
+                    <button class="primary-button" id="readyCollectButton" type="button">直接放入典藏櫃</button>
+                  </div>
+                </div>
+              </section>
+            </div>
             <div class="canvas-corner corner-tl" aria-hidden="true"></div><div class="canvas-corner corner-tr" aria-hidden="true"></div>
             <div class="canvas-corner corner-bl" aria-hidden="true"></div><div class="canvas-corner corner-br" aria-hidden="true"></div>
             <button class="paper-label" id="tutorialAgainButton" type="button">查看操作</button>
@@ -109,19 +124,17 @@
                 <span class="companion-spark spark-one">✦</span><span class="companion-spark spark-two">·</span><span class="companion-spark spark-three">✧</span>
                 <svg class="companion-figure" viewBox="0 0 120 108" xmlns="http://www.w3.org/2000/svg" focusable="false">
                   <ellipse cx="61" cy="99" rx="37" ry="6" fill="#0c1712" opacity=".22"/>
-                  <g fill="#252a25" stroke="#111914" stroke-width="2">
-                    <path d="M27 37q-13-8-16 3 1 8 11 10M93 39q15-9 17 3-1 8-12 11M35 22q-4-14 7-16 9 1 8 15M70 18Q72 4 83 6t7 16M87 68q16 2 14 13-6 7-17 0M28 68Q12 68 14 81q6 7 17 0"/>
-                    <path d="M23 55q0-28 22-34 23-11 43 3 18 13 15 39-1 23-22 31-27 10-48-3Q20 81 23 55Z"/>
-                    <circle cx="29" cy="34" r="7"/><circle cx="94" cy="36" r="7"/><circle cx="39" cy="78" r="8"/><circle cx="84" cy="80" r="8"/>
-                  </g>
-                  <path d="M38 63q22-13 46 0l-3 20q-20 10-40 0Z" fill="#547966" stroke="#b99958" stroke-width="2"/>
-                  <path d="m41 64 19 11 21-11" fill="none" stroke="#e4d09a" stroke-width="2"/>
-                  <circle cx="50" cy="53" r="5" fill="#f1dfb4"/><circle cx="72" cy="53" r="5" fill="#f1dfb4"/>
-                  <circle cx="51" cy="54" r="2.3" fill="#526f5e"/><circle cx="73" cy="54" r="2.3" fill="#526f5e"/>
-                  <path d="M57 62q4 4 8 0" fill="none" stroke="#d5b775" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M89 69q12 11 14 22l-5 2q-8-9-17-13" fill="#292c25" stroke="#111914" stroke-width="2"/>
-                  <path d="m101 89 4 10-5 2-5-9" fill="#b58a47" stroke="#60482c" stroke-width="2"/>
-                  <path d="M43 40q8-5 15-1m10 0q8-4 15 1" stroke="#5f6558" stroke-width="2" fill="none" opacity=".7"/>
+                  <path d="M22 42q-14-13-17 1-2 8 11 13m74-18q16-15 20-1 2 9-11 15M37 22Q25 7 36 4q9-2 13 14m20-2q4-18 15-12 8 5 1 19M28 68Q8 63 10 78q2 9 19 9m62-20q19-8 21 6 1 10-18 11" fill="#2b302b" stroke="#161c17" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M20 53q-3-24 16-32l9-11 12 8q15-6 27 3l11-4 2 14q15 14 7 35l3 13-14 4q-14 17-34 11l-14 6-7-12Q18 78 20 53Z" fill="#252a25" stroke="#111914" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M31 33q4-8 10-5m36-4q7-3 11 3M22 64q-5 5 0 10m79-20q5 5 2 10" fill="none" stroke="#50554c" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+                  <circle cx="49" cy="51" r="5.5" fill="#f0dfb6"/><circle cx="73" cy="49" r="5.5" fill="#f0dfb6"/>
+                  <circle cx="50" cy="52" r="2.4" fill="#547966"/><circle cx="74" cy="50" r="2.4" fill="#547966"/>
+                  <path d="M56 61q4 4 8-1" fill="none" stroke="#d5b775" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M37 66q23-14 47-1l-5 20q-18 9-39-1Z" fill="#547966" stroke="#b99958" stroke-width="2"/>
+                  <path d="m41 67 19 11 20-11m-20 11v7" fill="none" stroke="#e4d09a" stroke-width="2"/>
+                  <path d="M87 68q13 9 17 21l-5 4q-9-8-19-11" fill="#252a25" stroke="#111914" stroke-width="2" stroke-linecap="round"/>
+                  <path d="m100 89 5 10-5 2-6-9" fill="#b58a47" stroke="#60482c" stroke-width="2"/>
+                  <path d="M13 30q7-8 11-2m80 68q8 1 10-5M20 91l3-3m76-75 3-4" fill="none" stroke="#806742" stroke-width="2" stroke-linecap="round"/>
                 </svg>
               </div>
               <div class="companion-bubble" aria-live="polite"><span class="companion-name">小炭・修補小幫手</span><p id="companionLine"></p><span class="bubble-flourish" aria-hidden="true">玉色如新　✦　自在拼合</span></div>
@@ -198,7 +211,7 @@
         <tr><td>可見的進展</td><td>金線隨拼合出現，「已可呈現」只描述當前狀態，不是分數。</td></tr>
         <tr><td>行動回看</td><td>成果卡依實際拼合與停手時機回顧這次選擇。</td></tr>
         <tr><td>保留未完成</td><td>未拼合碎片以留白保存在作品裡，沒有鎖定或懲罰。</td></tr>
-        <tr><td>循序探索</td><td>典藏大廳保存已修復藏品與修復旅程摘要。</td></tr>
+        <tr><td>循序探索</td><td>典藏大廳顯示本次開啟期間已修復的藏品與旅程摘要；重新整理頁面後會重新開始。</td></tr>
       </tbody></table></div>
       <p class="source-note"><b>資料說明：</b>文物名稱、介紹與遊戲文案依隨附企劃及 Excel 內容整理。故宮 Open Data 為後續可查閱的公開資料來源；本版本未連線擷取資料。遊戲金繼線為象徵性設計，不代表文物的歷史修復方式。</p>
       <div class="modal-actions"><button class="secondary-button" type="button" data-close="designModal">返回遊戲</button></div>
@@ -209,6 +222,6 @@
     <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="messageModal" aria-label="關閉">×</button><p class="eyebrow">PALACE NOTE</p><h2 id="messageTitle">小炭的信</h2><div id="messageBody" class="message-body"></div><div class="modal-actions"><button class="primary-button" type="button" data-close="messageModal">收下這封信</button></div></div>
   </dialog>
 
-  <script src="./app.js?v=20261214-2" defer></script>
+  <script src="./app.js?v=20261215-1" defer></script>
 </body>
 </html>

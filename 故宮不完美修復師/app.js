@@ -114,11 +114,11 @@ const ROLE_DATA = {
   A4: { adjective: "靈巧", name: "鑲嵌匠", description: "跟著當下的手感調整，沒有固定陣列，也能成就一件作品。", prop: "tweezers" }
 };
 const ROLE_PROPS = {
-  brush: '<g transform="translate(28 110) rotate(-27)"><path d="M8 0h8v47l-4 10-4-10Z" fill="#b78943" stroke="#68492c" stroke-width="2"/><path d="M8 0h8M8 7h8" stroke="#eed08a" stroke-width="2"/><path d="m9 56 3 10 4-10" fill="#e7d4a8" stroke="#8c6c3b" stroke-width="2"/></g>',
-  scroll: '<g transform="translate(24 105)"><path d="M3 6q0-5 5-5h15v48H8q-5 0-5-5Z" fill="#eee3c9" stroke="#946f3b" stroke-width="3"/><path d="M8 1v48m10-36H10m8 9H10m8 9h-7" stroke="#a2814d" stroke-width="2"/><circle cx="4" cy="7" r="4" fill="#8c2d2d"/><circle cx="4" cy="44" r="4" fill="#8c2d2d"/></g>',
-  loupe: '<g transform="translate(22 108)"><circle cx="17" cy="16" r="13" fill="#dbe1d1" fill-opacity=".8" stroke="#a87e3d" stroke-width="4"/><path d="m27 27 15 20" stroke="#755330" stroke-width="6" stroke-linecap="round"/><path d="m11 13 7-5" stroke="#fff7df" stroke-width="3" stroke-linecap="round"/></g>',
-  bowl: '<g transform="translate(20 126)"><path d="M2 5q22 8 44 0l-6 20q-16 13-32 0Z" fill="#6f9983" stroke="#b18c4c" stroke-width="3"/><path d="M8 12q16 7 32 0M18 29h12" fill="none" stroke="#e4c87f" stroke-width="2"/><path d="M20 3V-5m8 8V-7" stroke="#537966" stroke-width="3"/></g>',
-  tweezers: '<g transform="translate(24 106) rotate(-13)"><path d="M7 0 16 43 21 61M25 0 16 43 21 61" fill="none" stroke="#a98548" stroke-width="4" stroke-linecap="round"/><path d="m19 59 2 8 3-8" fill="#d3b46b"/></g>'
+  brush: '<path d="m47 142 5-31 7-22 7 2-5 23-2 30Z"/>',
+  scroll: '<path d="M47 111q0-5 5-5h12v46H52q-5 0-5-5Zm5-5v46m7-32 5 3v20l-5 3Z"/>',
+  loupe: '<path d="M46 111a15 15 0 1 1 29 6l15 24-6 5-19-20a15 15 0 0 1-19-15Zm7 0a8 8 0 1 0 16 0 8 8 0 0 0-16 0Z"/>',
+  bowl: '<path d="M45 135q20 9 42 0l-7 18q-14 10-28 0Zm9-5v-9q4-8 8 0v9Zm16 0v-9q4-8 8 0v9Z"/>',
+  tweezers: '<path d="m49 105 10 37 4 16 5-16 10-37-6-2-9 31-9-31Z"/>'
 };
 const byId = id => document.getElementById(id);
 const screens = [...document.querySelectorAll(".screen")];
@@ -131,18 +131,11 @@ const app = {
 };
 
 function loadStore() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    return {
-      version: 1,
-      completed: Array.isArray(saved.completed) ? saved.completed.filter(id => GAME_DATA.artifacts.some(item => item.id === id)) : [],
-      history: Array.isArray(saved.history) ? saved.history.filter(row => row && GAME_DATA.artifacts.some(item => item.id === row.artifactId)).slice(-100) : []
-    };
-  } catch (_) { return { version: 1, completed: [], history: [] }; }
+  try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* This session still starts empty if storage is unavailable. */ }
+  return { version: 1, completed: [], history: [] };
 }
 function saveStore() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app.store)); }
-  catch (_) { showMessage("這次的修復作品已完成，但瀏覽器無法儲存更多紀錄。你仍可繼續使用工作台。", "儲存空間提醒"); }
+  try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* Collection progress is kept in memory for this page only. */ }
 }
 function showScreen(name) {
   app.screen = name;
@@ -213,7 +206,7 @@ function finishPretest(skipped) {
 }
 function personaSvg(direction) {
   const role = ROLE_DATA[direction] || ROLE_DATA.A0;
-  return `<svg viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg" focusable="false"><path d="M18 216V83Q18 20 90 12q72 8 72 71v133Z" fill="#d8c9a9" stroke="#9c7a45" stroke-width="2"/><path d="M31 216V85q0-47 59-54 59 7 59 54v131" fill="none" stroke="#eee0c3" stroke-width="2"/><path d="M48 216v-53q0-27 42-27t42 27v53Z" fill="#3d5143"/><path d="m49 168 41 16 41-16v48H49Z" fill="#26392f"/><path d="m66 143 24 41 24-41 13 19-17 20H70l-17-20Z" fill="#8b342b" stroke="#d0ac61" stroke-width="2"/><path d="M70 82q0-28 20-28t20 28v28q-9 16-20 16t-20-16Z" fill="#d9c5a4" stroke="#756247" stroke-width="2"/><path d="M65 78q-2-39 25-42 29 4 26 42l-8-10-6-18q-13 14-31 15Z" fill="#252821"/><path d="M59 205q-16-14-13-35l17 9 10 37m48-11q16-14 13-35l-17 9-10 37" fill="#34483b" stroke="#26392f" stroke-width="3"/><path d="M72 150h36" stroke="#d5b66a" stroke-width="2"/><circle cx="90" cy="177" r="3" fill="#d6b76e"/>${ROLE_PROPS[role.prop]}<path d="M33 216h114" stroke="#a67d3d" stroke-width="3"/></svg>`;
+  return `<svg viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg" focusable="false"><path d="M18 216V83Q18 20 90 12q72 8 72 71v133Z" fill="#d8c9a9" stroke="#9c7a45" stroke-width="2"/><path d="M31 216V85q0-47 59-54 59 7 59 54v131" fill="none" stroke="#eee0c3" stroke-width="2"/><g fill="#111b2d" stroke="#111b2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M64 82q-1-27 10-37 6-6 16-6t16 6q11 10 10 37v24q-8 16-26 16t-26-16Z"/><path d="M58 56q-3-27 12-37l-4-7q18 3 24-7 9 12 29 6l-6 12q13 11 9 33-5-8-11-11l-6-18q-18 14-41 12Z"/><path d="M69 111q-24 4-33 16l-17 30q-4 8 4 13l8 3 23-29 9-3-13 49q-5 14-10 26h100q-7-15-12-29l-12-46 12 6 21 26q5 6 12 1l5-4-22-38q-10-15-40-22l-8 14q-9 9-18 0Z"/><path d="M62 137q-18 1-25 12l-14 23 12 10 27-25Zm57 0q18 1 25 12l14 23-12 10-27-25Z"/>${ROLE_PROPS[role.prop]}</g></svg>`;
 }
 function renderPersonaScreen() {
   const role = ROLE_DATA[app.direction] || ROLE_DATA.A0;
@@ -268,6 +261,21 @@ function setCompanionLine(text) {
   companion.classList.add("is-speaking");
   window.clearTimeout(app.companionTimer);
   app.companionTimer = window.setTimeout(() => companion.classList.remove("is-speaking"), 2400);
+}
+function showReadyPrompt() {
+  const prompt = byId("readyPrompt"), source = document.querySelector(".companion-figure");
+  if (source) byId("readyMascot").replaceChildren(source.cloneNode(true));
+  prompt.hidden = false;
+  prompt.classList.remove("ready-enter");
+  void prompt.offsetWidth;
+  prompt.classList.add("ready-enter");
+  byId("readyContinueButton").focus({ preventScroll: true });
+}
+function hideReadyPrompt(returnFocus = false) {
+  const prompt = byId("readyPrompt");
+  prompt.hidden = true;
+  prompt.classList.remove("ready-enter");
+  if (returnFocus) byId("repairCanvas").focus({ preventScroll: true });
 }
 
 function drawCollectionPreview(canvas, artifact) {
@@ -597,6 +605,7 @@ function registerPlacement() {
     app.game.triggerT3 = true; app.game.readySeen = true;
     setCompanionLine(GAME_DATA.nodes.T.T3);
     byId("repairStatus").textContent = "已可呈現"; byId("repairStatus").classList.add("ready");
+    showReadyPrompt();
   } else if (app.game.readySeen && app.game.postReadyAdjustments === 2 && !app.game.triggerT4) {
     app.game.triggerT4 = true; setCompanionLine(GAME_DATA.nodes.T.T4);
   }
@@ -610,6 +619,7 @@ function pointerCancel(event) {
 }
 function finishWorkbench() {
   if (!app.current || !app.game) return;
+  hideReadyPrompt();
   setCompanionLine(GAME_DATA.nodes.T.T5);
   const placed = app.game.cells.filter(cell => cell.placed).length;
   let behavior = placed === 0 ? "B0" : "B4";
@@ -727,8 +737,11 @@ function bindEvents() {
   byId("designInfoButton").addEventListener("click", () => byId("designModal").showModal());
   byId("backToHallButton").addEventListener("click", () => { showScreen("hall"); renderHall(); });
   byId("referenceButton").addEventListener("click", () => { app.reference = !app.reference; byId("referenceButton").setAttribute("aria-pressed", String(app.reference)); drawWorkbench(); });
+  byId("readyContinueButton").addEventListener("click", () => hideReadyPrompt(true));
+  byId("readyCollectButton").addEventListener("click", () => { hideReadyPrompt(); finishWorkbench(); });
   byId("reshuffleButton").addEventListener("click", () => {
     if (!app.game) return;
+    hideReadyPrompt();
     app.game.cells.forEach(cell => { cell.placed = false; cell.x = null; cell.y = null; });
     app.game.readySeen = false; app.game.postReadyAdjustments = 0; app.game.removedAfterReady = 0; app.game.triggerT2 = false; app.game.triggerT3 = false; app.game.triggerT4 = false; app.game.moved = 0;
     app.reference = false; byId("referenceButton").setAttribute("aria-pressed", "false"); byId("repairStatus").textContent = "修復進行中"; byId("repairStatus").classList.remove("ready");
