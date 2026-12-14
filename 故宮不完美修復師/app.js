@@ -107,18 +107,11 @@ const STORAGE_KEY = "palaceRestorerJadeV1";
 const assetPromises = new Map();
 const DIRECTIONS = { overall: "A1", detail: "A2", complete: "A3", adapt: "A4" };
 const ROLE_DATA = {
-  A0: { adjective: "自在", name: "玉作匠", description: "不趕工，也不設唯一的次序；照自己的步調安排玉片。", prop: "brush" },
-  A1: { adjective: "沉著", name: "修繕掌事", description: "先看整體，再依心中的次序安排手邊的修復工作。", prop: "scroll" },
-  A2: { adjective: "細察", name: "琢玉匠", description: "留意玉色與紋理，在細節之間尋找自在的擺放方式。", prop: "loupe" },
-  A3: { adjective: "周全", name: "護器匠", description: "多照看幾處，也替留白留下一席位置。", prop: "bowl" },
-  A4: { adjective: "靈巧", name: "鑲嵌匠", description: "跟著當下的手感調整，沒有固定陣列，也能成就一件作品。", prop: "tweezers" }
-};
-const ROLE_PROPS = {
-  brush: '<path d="m47 142 5-31 7-22 7 2-5 23-2 30Z"/>',
-  scroll: '<path d="M47 111q0-5 5-5h12v46H52q-5 0-5-5Zm5-5v46m7-32 5 3v20l-5 3Z"/>',
-  loupe: '<path d="M46 111a15 15 0 1 1 29 6l15 24-6 5-19-20a15 15 0 0 1-19-15Zm7 0a8 8 0 1 0 16 0 8 8 0 0 0-16 0Z"/>',
-  bowl: '<path d="M45 135q20 9 42 0l-7 18q-14 10-28 0Zm9-5v-9q4-8 8 0v9Zm16 0v-9q4-8 8 0v9Z"/>',
-  tweezers: '<path d="m49 105 10 37 4 16 5-16 10-37-6-2-9 31-9-31Z"/>'
+  A0: { adjective: "自在", name: "玉作匠", description: "不趕工，也不設唯一的次序；照自己的步調安排玉片。" },
+  A1: { adjective: "沉著", name: "修繕掌事", description: "先看整體，再依心中的次序安排手邊的修復工作。" },
+  A2: { adjective: "細察", name: "琢玉匠", description: "留意玉色與紋理，在細節之間尋找自在的擺放方式。" },
+  A3: { adjective: "周全", name: "護器匠", description: "多照看幾處，也替留白留下一席位置。" },
+  A4: { adjective: "靈巧", name: "鑲嵌匠", description: "跟著當下的手感調整，沒有固定陣列，也能成就一件作品。" }
 };
 const byId = id => document.getElementById(id);
 const screens = [...document.querySelectorAll(".screen")];
@@ -204,13 +197,18 @@ function finishPretest(skipped) {
   if (skipped) { showScreen("hall"); renderHall(); return; }
   renderPersonaScreen(); showScreen("persona");
 }
-function personaSvg(direction) {
-  const role = ROLE_DATA[direction] || ROLE_DATA.A0;
-  return `<svg viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg" focusable="false"><path d="M18 216V83Q18 20 90 12q72 8 72 71v133Z" fill="#d8c9a9" stroke="#9c7a45" stroke-width="2"/><path d="M31 216V85q0-47 59-54 59 7 59 54v131" fill="none" stroke="#eee0c3" stroke-width="2"/><g fill="#111b2d" stroke="#111b2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M64 82q-1-27 10-37 6-6 16-6t16 6q11 10 10 37v24q-8 16-26 16t-26-16Z"/><path d="M58 56q-3-27 12-37l-4-7q18 3 24-7 9 12 29 6l-6 12q13 11 9 33-5-8-11-11l-6-18q-18 14-41 12Z"/><path d="M69 111q-24 4-33 16l-17 30q-4 8 4 13l8 3 23-29 9-3-13 49q-5 14-10 26h100q-7-15-12-29l-12-46 12 6 21 26q5 6 12 1l5-4-22-38q-10-15-40-22l-8 14q-9 9-18 0Z"/><path d="M62 137q-18 1-25 12l-14 23 12 10 27-25Zm57 0q18 1 25 12l14 23-12 10-27-25Z"/>${ROLE_PROPS[role.prop]}</g></svg>`;
+function roleImagePath(direction) {
+  const key = Object.prototype.hasOwnProperty.call(ROLE_DATA, direction) ? direction : "A0";
+  return `./assets/role_${key}.png`;
+}
+function makeRoleImage(direction) {
+  const image = document.createElement("img");
+  image.src = roleImagePath(direction); image.alt = ""; image.decoding = "async"; image.draggable = false;
+  return image;
 }
 function renderPersonaScreen() {
   const role = ROLE_DATA[app.direction] || ROLE_DATA.A0;
-  byId("personaPortrait").innerHTML = personaSvg(app.direction);
+  byId("personaPortrait").replaceChildren(makeRoleImage(app.direction));
   byId("personaAdjective").textContent = `${role.adjective}之心`;
   byId("personaRoleName").textContent = `${role.adjective}的${role.name}`;
   byId("personaDescription").textContent = role.description;
@@ -250,7 +248,9 @@ function renderHall() {
   }
   byId("journeyButton").hidden = app.store.completed.length === 0;
   const role = ROLE_DATA[app.direction] || ROLE_DATA.A0;
-  byId("hallWhisper").textContent = app.direction === "A0" ? "小炭在偏殿等你，六件玉器都可以慢慢看。" : `小炭替你留了修復腰牌：${role.adjective}的${role.name}。`;
+  byId("hallPersonaImage").src = roleImagePath(app.direction);
+  byId("hallPersonaName").textContent = `${role.adjective}的${role.name}`;
+  byId("hallWhisper").textContent = app.direction === "A0" ? "小炭在偏殿等你，六件玉器都可以慢慢看。" : "小炭替你收好修復腰牌，六件玉器都可以自由挑選。";
 }
 
 function setCompanionLine(text) {
@@ -651,7 +651,7 @@ function renderResult(entry) {
   const artifact = GAME_DATA.artifacts.find(item => item.id === entry.artifactId);
   const role = ROLE_DATA[entry.direction] || ROLE_DATA.A0;
   byId("resultArtifactName").textContent = artifact.name;
-  byId("resultPersonaPortrait").innerHTML = personaSvg(entry.direction);
+  byId("resultPersonaPortrait").replaceChildren(makeRoleImage(entry.direction));
   byId("resultPersonaAdjective").textContent = `${role.adjective}之心`;
   byId("resultPersonaName").textContent = `${role.adjective}的${role.name}`;
   byId("resultPersonaDescription").textContent = role.description;

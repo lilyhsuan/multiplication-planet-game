@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261215-2">
+  <link rel="stylesheet" href="./style.css?v=20261215-3">
 </head>
 <body>
   <div class="page-shell">
@@ -83,6 +83,10 @@
           <div class="hall-seal" aria-hidden="true"><span>內廷</span><b>珍藏</b></div>
         </div>
         <div class="hall-toolbar">
+          <div class="hall-persona-badge" role="group" aria-label="本次旅程的修復角色">
+            <img id="hallPersonaImage" alt="" decoding="async">
+            <div><span>本次修復角色</span><strong id="hallPersonaName">自在的玉作匠</strong></div>
+          </div>
           <p id="hallWhisper" class="hall-whisper">小炭在偏殿等你。</p>
           <button id="journeyButton" class="secondary-button" type="button" hidden>查看修復旅程總結</button>
         </div>
@@ -222,6 +226,6 @@
     <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="messageModal" aria-label="關閉">×</button><p class="eyebrow">PALACE NOTE</p><h2 id="messageTitle">小炭的信</h2><div id="messageBody" class="message-body"></div><div class="modal-actions"><button class="primary-button" type="button" data-close="messageModal">收下這封信</button></div></div>
   </dialog>
 
-  <script src="./app.js?v=20261215-2" defer></script>
+  <script src="./app.js?v=20261215-3" defer></script>
 </body>
 </html>
