@@ -599,15 +599,20 @@ function pointerUp(event) {
 }
 function registerPlacement() {
   app.game.moved += 1;
-  if (app.game.readySeen) app.game.postReadyAdjustments += 1;
   if (!app.game.triggerT2) { app.game.triggerT2 = true; setCompanionLine(GAME_DATA.nodes.T.T2); }
-  if (!app.game.triggerT3) {
+  const allPiecesOnCanvas = app.game.cells.every(cell => cell.placed);
+  if (!app.game.triggerT3 && allPiecesOnCanvas) {
     app.game.triggerT3 = true; app.game.readySeen = true;
     setCompanionLine(GAME_DATA.nodes.T.T3);
     byId("repairStatus").textContent = "已可呈現"; byId("repairStatus").classList.add("ready");
     showReadyPrompt();
-  } else if (app.game.readySeen && app.game.postReadyAdjustments === 2 && !app.game.triggerT4) {
-    app.game.triggerT4 = true; setCompanionLine(GAME_DATA.nodes.T.T4);
+    return;
+  }
+  if (app.game.readySeen) {
+    app.game.postReadyAdjustments += 1;
+    if (app.game.postReadyAdjustments === 2 && !app.game.triggerT4) {
+      app.game.triggerT4 = true; setCompanionLine(GAME_DATA.nodes.T.T4);
+    }
   }
 }
 function pointerCancel(event) {
