@@ -113,6 +113,70 @@ const ROLE_DATA = {
   A3: { adjective: "周全", name: "護器匠", description: "多照看幾處，也替留白留下一席位置。" },
   A4: { adjective: "靈巧", name: "鑲嵌匠", description: "跟著當下的手感調整，沒有固定陣列，也能成就一件作品。" }
 };
+const PETS = {
+  tiger: { name: "小白虎", image: "./assets/pet_tiger.png", description: "守著宮門與玉匣的小白虎。" },
+  dragon: { name: "小青龍", image: "./assets/pet_dragon.png", description: "伴著雲氣巡遊宮苑的小青龍。" }
+};
+const ACCESSORY_SLOTS = [
+  { id: "head", name: "頭飾帽冠", grid: 1 },
+  { id: "wear", name: "領飾服飾與鞋履", grid: 2 },
+  { id: "hand", name: "懷抱手持", grid: 3 },
+  { id: "base", name: "底座與特效", grid: 4 }
+];
+const ACCESSORY_ITEMS = [
+  { id: "head-01", slot: "head", grid: 1, cell: 0, name: "九龍鎏金小皇冠", rarity: "SSR" },
+  { id: "head-02", slot: "head", grid: 1, cell: 1, name: "額間金繼花鈿額飾", rarity: "SR" },
+  { id: "head-03", slot: "head", grid: 1, cell: 2, name: "金角纏枝紅繩鈴", rarity: "S" },
+  { id: "head-04", slot: "head", grid: 1, cell: 3, name: "修復師雙鏡片小圓帽", rarity: "A" },
+  { id: "head-05", slot: "head", grid: 1, cell: 4, name: "宋代文人小方巾", rarity: "A" },
+  { id: "head-06", slot: "head", grid: 1, cell: 5, name: "《翠玉白菜》迷你髮夾", rarity: "S", milestone: "jade3" },
+  { id: "head-07", slot: "head", grid: 1, cell: 6, name: "金繼微光蓮花簪", rarity: "A", milestone: "adjust5" },
+  { id: "head-08", slot: "head", grid: 1, cell: 7, name: "紫禁雪夜絨毛聖誕帽", season: "christmas" },
+  { id: "head-09", slot: "head", grid: 1, cell: 8, name: "新春金元寶小財神帽", season: "newyear" },
+  { id: "wear-01", slot: "wear", grid: 2, cell: 0, name: "宮廷四合如意雲肩披風", rarity: "SSR" },
+  { id: "wear-02", slot: "wear", grid: 2, cell: 1, name: "青花瓷紋小肚兜", rarity: "SR" },
+  { id: "wear-03", slot: "wear", grid: 2, cell: 2, name: "針織宣紙色流蘇小圍巾", rarity: "S" },
+  { id: "wear-04", slot: "wear", grid: 2, cell: 3, name: "長命平安金鎖", rarity: "A" },
+  { id: "wear-05", slot: "wear", grid: 2, cell: 4, name: "深墨綠工坊小圍裙", rarity: "A" },
+  { id: "wear-06", slot: "wear", grid: 2, cell: 5, name: "手工虎頭小布鞋", rarity: "S" },
+  { id: "wear-07", slot: "wear", grid: 2, cell: 6, name: "紅繩鎏金小腳環", rarity: "A" },
+  { id: "wear-08", slot: "wear", grid: 2, cell: 7, name: "紅綠織金聖誕小圍巾", season: "christmas" },
+  { id: "wear-09", slot: "wear", grid: 2, cell: 8, name: "新春雙喜金線紅斗篷", season: "newyear" },
+  { id: "hand-01", slot: "hand", grid: 3, cell: 0, name: "《肉形石》東坡肉食盒", rarity: "SSR" },
+  { id: "hand-02", slot: "hand", grid: 3, cell: 1, name: "羊脂白玉小如意", rarity: "SR" },
+  { id: "hand-03", slot: "hand", grid: 3, cell: 2, name: "迷你《谿山行旅圖》卷軸", rarity: "S" },
+  { id: "hand-04", slot: "hand", grid: 3, cell: 3, name: "青花瓷小茶盞", rarity: "A" },
+  { id: "hand-05", slot: "hand", grid: 3, cell: 4, name: "金繼修復小刷子", rarity: "S" },
+  { id: "hand-06", slot: "hand", grid: 3, cell: 5, name: "竹編點心小食盒", rarity: "A" },
+  { id: "hand-07", slot: "hand", grid: 3, cell: 6, name: "汝窯天青蓮花小茶盞", rarity: "A" },
+  { id: "hand-08", slot: "hand", grid: 3, cell: 7, name: "青花紅果聖誕小花圈", season: "christmas" },
+  { id: "hand-09", slot: "hand", grid: 3, cell: 8, name: "金元寶與「大吉」紅包袋", season: "newyear" },
+  { id: "base-01", slot: "base", grid: 4, cell: 0, name: "太湖石雲霧小假山", rarity: "SSR" },
+  { id: "base-02", slot: "base", grid: 4, cell: 1, name: "發光金繼星塵光環", rarity: "SR" },
+  { id: "base-03", slot: "base", grid: 4, cell: 2, name: "青花纏枝蓮紋圓瓷盤", rarity: "S" },
+  { id: "base-04", slot: "base", grid: 4, cell: 3, name: "紫禁飛天金色飄帶", rarity: "A" },
+  { id: "base-05", slot: "base", grid: 4, cell: 4, name: "瑞獸青銅小香爐", rarity: "S" },
+  { id: "base-06", slot: "base", grid: 4, cell: 5, name: "明黃流蘇錦緞蒲團", rarity: "A" },
+  { id: "base-07", slot: "base", grid: 4, cell: 6, name: "金繼留白小畫框背景", rarity: "A", milestone: "b4" },
+  { id: "base-08", slot: "base", grid: 4, cell: 7, name: "紫禁初雪飄雪光陣", season: "christmas" },
+  { id: "base-09", slot: "base", grid: 4, cell: 8, name: "宮燈煙火迎春底座", season: "newyear" }
+];
+const ACCESSORY_SEASONS = [
+  { id: "permanent", name: "常駐" },
+  { id: "christmas", name: "聖誕特展" },
+  { id: "newyear", name: "新春特展" }
+];
+const GACHA_RATES = [
+  { id: "SSR", name: "御珍", rate: 5 },
+  { id: "SR", name: "巧工", rate: 20 },
+  { id: "S", name: "雅玩", rate: 35 },
+  { id: "A", name: "尚用", rate: 40 }
+];
+const ACCESSORY_GET_TEXT = {
+  jade3: "里程碑贈禮：玉器館首次入藏 3 件文物。",
+  adjust5: "里程碑贈禮：累計微調配件 5 次。",
+  b4: "里程碑贈禮：首次以 B4 留白完成呈獻。"
+};
 const byId = id => document.getElementById(id);
 const screens = [...document.querySelectorAll(".screen")];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -120,12 +184,20 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const app = {
   screen: "home", direction: "A0", current: null, assetCache: new Map(),
   game: null, reference: false, pointer: null, canvasSize: { width: 0, height: 0 },
-  store: loadStore(), tutorialSeen: false, pendingResult: null, companionTimer: 0
+  store: loadStore(), tutorialSeen: false, pendingResult: null, companionTimer: 0,
+  activeGallery: "jade", wardrobeSeason: "permanent", gachaSeason: "permanent",
+  gachaPet: null, gachaSlot: "head",
+  selectedAccessory: "head-01", previewAccessory: null, previewLayouts: {},
+  cosmeticPromise: null, petArt: {}, accessoryArt: new Map()
 };
 
 function loadStore() {
   try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* This session still starts empty if storage is unavailable. */ }
-  return { version: 1, completed: [], history: [] };
+  return {
+    version: 2, completed: [], history: [], coins: 0, activePet: null, unlockedPets: [],
+    ownedItems: [], equipped: { tiger: {}, dragon: {} },
+    outfitLayouts: { tiger: {}, dragon: {} }, adjustmentCount: 0, milestones: []
+  };
 }
 function saveStore() {
   try { localStorage.removeItem(STORAGE_KEY); } catch (_) { /* Collection progress is kept in memory for this page only. */ }
@@ -139,7 +211,7 @@ function showScreen(name) {
   }
   window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
 }
-function showMessage(content, title = "小炭的信") {
+function showMessage(content, title = "宮中小箋") {
   const body = byId("messageBody");
   body.replaceChildren();
   for (const line of String(content).split("\n")) {
@@ -148,11 +220,117 @@ function showMessage(content, title = "小炭的信") {
   byId("messageTitle").textContent = title;
   const dialog = byId("messageModal"); if (!dialog.open) dialog.showModal();
 }
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error(`圖片載入失敗：${src}`)); image.src = src;
+  });
+}
+function trimTransparentCanvas(source, padding = 6) {
+  const ctx = source.getContext("2d", { willReadFrequently: true }), { width, height } = source;
+  const pixels = ctx.getImageData(0, 0, width, height).data;
+  let minX = width, minY = height, maxX = -1, maxY = -1;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (pixels[(y * width + x) * 4 + 3] > 8) {
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  }
+  if (maxX < minX) return source;
+  minX = Math.max(0, minX - padding); minY = Math.max(0, minY - padding);
+  maxX = Math.min(width - 1, maxX + padding); maxY = Math.min(height - 1, maxY + padding);
+  const out = document.createElement("canvas"); out.width = maxX - minX + 1; out.height = maxY - minY + 1;
+  out.getContext("2d").drawImage(source, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+function processAccessoryCell(image, cell) {
+  const x0 = Math.round(image.naturalWidth * (cell % 3) / 3), x1 = Math.round(image.naturalWidth * ((cell % 3) + 1) / 3);
+  const y0 = Math.round(image.naturalHeight * Math.floor(cell / 3) / 3), y1 = Math.round(image.naturalHeight * (Math.floor(cell / 3) + 1) / 3);
+  const canvas = document.createElement("canvas"); canvas.width = x1 - x0; canvas.height = y1 - y0;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(image, x0, y0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+  const frame = ctx.getImageData(0, 0, canvas.width, canvas.height), d = frame.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2], hi = Math.max(r, g, b), lo = Math.min(r, g, b), neutral = hi - lo < 30;
+    if (r > 235 && g > 235 && b > 235) d[i + 3] = 0;
+    else if (neutral && hi > 205) d[i + 3] = Math.round(d[i + 3] * Math.max(0, Math.min(1, (235 - hi) / 30)));
+  }
+  ctx.putImageData(frame, 0, 0);
+  return trimTransparentCanvas(canvas, 5).toDataURL("image/png");
+}
+async function loadCosmeticAssets() {
+  if (app.cosmeticPromise) return app.cosmeticPromise;
+  app.cosmeticPromise = (async () => {
+    for (const [id, pet] of Object.entries(PETS)) {
+      const image = await loadImage(pet.image), canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight; canvas.getContext("2d").drawImage(image, 0, 0);
+      app.petArt[id] = trimTransparentCanvas(canvas, 8).toDataURL("image/png");
+    }
+    const sheets = await Promise.all([1, 2, 3, 4].map(grid => loadImage(`./assets/acc_grid_${grid}.png`)));
+    for (const item of ACCESSORY_ITEMS) app.accessoryArt.set(item.id, processAccessoryCell(sheets[item.grid - 1], item.cell));
+  })();
+  return app.cosmeticPromise;
+}
+function accessoryLayout(petId, item) {
+  const saved = app.store.outfitLayouts[petId]?.[item.id]; if (saved) return saved;
+  const anchors = petId === "dragon"
+    ? { base: [50, 77, 68], wear: [50, 64, 57], head: [51, 22, 32], hand: [65, 57, 24] }
+    : { base: [50, 77, 68], wear: [50, 67, 57], head: [50, 25, 32], hand: [64, 60, 24] };
+  const values = [...anchors[item.slot]];
+  if (item.id === "wear-06" || item.id === "wear-07") { values[1] = 84; values[2] = 21; }
+  if (item.id === "wear-04") { values[1] = 59; values[2] = 19; }
+  if (item.id === "wear-03" || item.id === "wear-08") { values[1] = 53; values[2] = 44; }
+  if (item.id === "wear-02") { values[1] = 65; values[2] = 42; }
+  return { x: values[0], y: values[1], width: values[2] };
+}
+function createPetDoll(petId, options = {}) {
+  const doll = document.createElement("div"); doll.className = `pet-doll ${options.className || ""}`; doll.setAttribute("aria-hidden", "true");
+  const equipped = app.store.equipped[petId] || {};
+  const chosen = ACCESSORY_SLOTS.map(slot => {
+    const id = equipped[slot.id];
+    if (id) return ACCESSORY_ITEMS.find(item => item.id === id);
+    return null;
+  });
+  const tryOn = options.preview && options.preview.petId === petId ? ACCESSORY_ITEMS.find(item => item.id === options.preview.itemId) : null;
+  const itemsBySlot = new Map(chosen.filter(Boolean).map(item => [item.slot, item]));
+  if (tryOn) itemsBySlot.set(tryOn.slot, tryOn);
+  for (const slot of ["base", "pet", "wear", "head", "hand"]) {
+    if (slot === "pet") {
+      const pet = document.createElement("img"); pet.className = "pet-body"; pet.src = app.petArt[petId] || PETS[petId].image; pet.alt = ""; pet.draggable = false; doll.append(pet); continue;
+    }
+    const item = itemsBySlot.get(slot); if (!item) continue;
+    const imageSrc = app.accessoryArt.get(item.id); if (!imageSrc) continue;
+    const layout = (options.preview?.itemId === item.id && options.preview.petId === petId && app.previewLayouts[item.id]) || accessoryLayout(petId, item);
+    const layer = document.createElement("img"); layer.className = `pet-layer pet-layer-${slot}`; layer.src = imageSrc; layer.alt = ""; layer.draggable = false;
+    layer.style.left = `${layout.x}%`; layer.style.top = `${layout.y}%`; layer.style.width = `${layout.width}%`; doll.append(layer);
+  }
+  return doll;
+}
+function renderPetAvatar(host, petId = app.store.activePet, preview = null) {
+  if (!host || !petId || !PETS[petId]) return;
+  host.replaceChildren(createPetDoll(petId, { className: "avatar-doll", preview }));
+  const name = byId("companionName"); if (name && host.id === "companionAvatar") name.textContent = `${PETS[petId].name}・修補小幫手`;
+}
+function openInitialPetChoice() {
+  void loadCosmeticAssets().then(() => {
+    const host = byId("petChoiceCards"); host.replaceChildren();
+    for (const [id, pet] of Object.entries(PETS)) {
+      const card = document.createElement("article"); card.className = "pet-choice-card";
+      const stage = document.createElement("div"); stage.className = "pet-preview-stage"; stage.append(createPetDoll(id));
+      const title = document.createElement("h3"); title.textContent = pet.name;
+      const description = document.createElement("p"); description.textContent = pet.description;
+      const button = document.createElement("button"); button.className = "primary-button"; button.type = "button"; button.textContent = "免費領養同行";
+      button.addEventListener("click", () => {
+        app.store.activePet = id; app.store.unlockedPets = [id];
+        byId("petChoiceModal").close(); showScreen("hall"); renderHall();
+      });
+      card.append(stage, title, description, button); host.append(card);
+    }
+    const dialog = byId("petChoiceModal"); if (!dialog.open) dialog.showModal();
+  });
+}
 function makeDialogButtonsWork() {
   document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => byId(button.dataset.close).close()));
   document.querySelectorAll("dialog").forEach(dialog => dialog.addEventListener("click", event => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog && dialog.id !== "petChoiceModal") dialog.close();
   }));
+  byId("petChoiceModal").addEventListener("cancel", event => event.preventDefault());
 }
 
 function buildPretest() {
@@ -194,7 +372,7 @@ function calculateDirection() {
 }
 function finishPretest(skipped) {
   app.direction = skipped ? "A0" : calculateDirection();
-  if (skipped) { showScreen("hall"); renderHall(); return; }
+  if (skipped) { openInitialPetChoice(); return; }
   renderPersonaScreen(); showScreen("persona");
 }
 function roleImagePath(direction) {
@@ -231,7 +409,19 @@ function beginJourney() {
 
 function renderHall() {
   const grid = byId("collectionGrid"); grid.replaceChildren();
-  for (const artifact of GAME_DATA.artifacts) {
+  const galleries = { jade: "玉器館", porcelain: "瓷器館", textile: "織品館", painting: "書畫館" };
+  document.querySelectorAll(".gallery-tab").forEach(tab => {
+    const active = tab.dataset.gallery === app.activeGallery; tab.classList.toggle("active", active); tab.setAttribute("aria-selected", String(active));
+  });
+  if (app.activeGallery !== "jade") {
+    const notice = document.createElement("article"); notice.className = "gallery-coming ornate-frame";
+    const seal = document.createElement("div"); seal.className = "gallery-coming-seal"; seal.textContent = "籌";
+    const eyebrow = document.createElement("p"); eyebrow.className = "eyebrow"; eyebrow.textContent = "EXHIBITION IN PREPARATION";
+    const title = document.createElement("h2"); title.textContent = `${galleries[app.activeGallery]}・特展籌備中`;
+    const text = document.createElement("p"); text.textContent = "造辦處正細心整理典藏，待文物與展陳就緒，便會在此與你相見。";
+    notice.append(seal, eyebrow, title, text); grid.append(notice);
+  }
+  for (const artifact of app.activeGallery === "jade" ? GAME_DATA.artifacts : []) {
     const complete = app.store.completed.includes(artifact.id);
     const article = document.createElement("article"); article.className = `collection-card${complete ? " completed" : ""}`;
     const art = document.createElement("div"); art.className = "collection-art";
@@ -250,11 +440,170 @@ function renderHall() {
   const role = ROLE_DATA[app.direction] || ROLE_DATA.A0;
   byId("hallPersonaImage").src = roleImagePath(app.direction);
   byId("hallPersonaName").textContent = `${role.adjective}的${role.name}`;
-  byId("hallWhisper").textContent = app.direction === "A0" ? "小炭在偏殿等你，六件玉器都可以慢慢看。" : "小炭替你收好修復腰牌，六件玉器都可以自由挑選。";
+  byId("hallWhisper").textContent = app.direction === "A0" ? "靈獸在偏殿等你，六件玉器都可以慢慢看。" : "靈獸替你收好修復腰牌，玉器館已為你敞開。";
+  updateFoilBalance();
+  byId("activeSpiritName").textContent = app.store.activePet ? PETS[app.store.activePet].name : "尚未選擇";
+  if (app.store.activePet) {
+    const host = byId("activeSpiritAvatar"); renderPetAvatar(host, app.store.activePet);
+    void loadCosmeticAssets().then(() => renderPetAvatar(host, app.store.activePet));
+  }
+}
+
+function updateFoilBalance() {
+  const balance = `鎏金箔 ${app.store.coins || 0}`;
+  [byId("hallFoilBalance"), byId("spiritBalance")].forEach(node => { if (node) node.textContent = balance; });
+}
+
+function openSpiritPavilion() {
+  void loadCosmeticAssets().then(() => {
+    const host = byId("spiritCards"); host.replaceChildren(); updateFoilBalance();
+    for (const [id, pet] of Object.entries(PETS)) {
+      const unlocked = app.store.unlockedPets.includes(id), card = document.createElement("article"); card.className = `spirit-card${unlocked ? " unlocked" : " locked"}`;
+      const stage = document.createElement("div"); stage.className = "pet-preview-stage"; stage.append(createPetDoll(id));
+      const title = document.createElement("h3"); title.textContent = pet.name;
+      const description = document.createElement("p"); description.textContent = pet.description;
+      const button = document.createElement("button"); button.type = "button";
+      if (!unlocked) {
+        button.className = "primary-button"; button.textContent = "花費 30 鎏金箔喚醒"; button.disabled = app.store.coins < 30;
+        button.addEventListener("click", () => {
+          if (app.store.coins < 30) return;
+          app.store.coins -= 30; app.store.unlockedPets.push(id); app.store.activePet = id;
+          updateFoilBalance(); openSpiritPavilion(); renderHall();
+        });
+      } else {
+        button.className = app.store.activePet === id ? "secondary-button" : "primary-button";
+        button.textContent = app.store.activePet === id ? "正陪伴你" : "帶牠同行"; button.disabled = app.store.activePet === id;
+        button.addEventListener("click", () => { app.store.activePet = id; byId("spiritModal").close(); renderHall(); });
+      }
+      card.append(stage, title, description, button); host.append(card);
+    }
+    const dialog = byId("spiritModal"); if (!dialog.open) dialog.showModal();
+  });
+}
+
+function renderGacha() {
+  const host = byId("gachaContent"), activePet = app.gachaPet || app.store.activePet || app.store.unlockedPets[0] || "tiger";
+  host.innerHTML = `<div class="season-tabs" role="tablist" aria-label="多寶格櫥窗">${ACCESSORY_SEASONS.map(season => `<button type="button" class="season-tab${app.gachaSeason === season.id ? " active" : ""}" data-gacha-season="${season.id}">${season.name}</button>`).join("")}</div>
+    <p class="gacha-balance foil-balance">鎏金箔 ${app.store.coins}</p><div class="rarity-rates">${GACHA_RATES.map(row => `<span><b>${row.id}</b> ${row.name} ${row.rate}%</span>`).join("")}</div>
+    ${app.gachaSeason === "permanent" ? `<div class="gacha-selectors"><label>指定靈獸<select id="gachaPet">${Object.entries(PETS).map(([id, pet]) => `<option value="${id}" ${activePet === id ? "selected" : ""}>${pet.name}</option>`).join("")}</select></label><label>指定部位<select id="gachaSlot">${ACCESSORY_SLOTS.map(slot => `<option value="${slot.id}" ${app.gachaSlot === slot.id ? "selected" : ""}>${slot.name}</option>`).join("")}</select></label></div>
+      <div class="gacha-options"><article><span class="gacha-mark">隨</span><h3>隨緣開匣</h3><p>常駐全池隨機一件</p><button class="primary-button" type="button" data-pull="random">10 鎏金箔</button></article><article><span class="gacha-mark">獸</span><h3>定獸尋寶</h3><p>為指定靈獸尋一件配飾</p><button class="primary-button" type="button" data-pull="pet">20 鎏金箔</button></article><article><span class="gacha-mark">製</span><h3>御製欽點</h3><p>指定靈獸與配件部位</p><button class="primary-button" type="button" data-pull="slot">35 鎏金箔</button></article></div>`
+      : `<div class="season-chest"><div class="season-chest-seal">${app.gachaSeason === "christmas" ? "雪" : "春"}</div><div><h3>${app.gachaSeason === "christmas" ? "紫禁雪夜・聖誕特展匣" : "宮燈迎春・新春特展匣"}</h3><p>15 鎏金箔抽取一件未持有的限定配件。每款只會抽出一次。</p></div><button id="seasonPullButton" class="primary-button" type="button">開啟特展匣</button></div><div class="season-preview-grid">${ACCESSORY_ITEMS.filter(item => item.season === app.gachaSeason).map(item => `<div class="season-preview-card"><img src="${app.accessoryArt.get(item.id) || ""}" alt=""><span>${item.name}</span>${app.store.ownedItems.includes(item.id) ? "<b>已獲得</b>" : ""}</div>`).join("")}</div>`}
+    <p id="gachaResult" class="gacha-result" aria-live="polite"></p>`;
+  host.querySelectorAll("[data-gacha-season]").forEach(button => button.addEventListener("click", () => { app.gachaSeason = button.dataset.gachaSeason; renderGacha(); }));
+  const petSelect = byId("gachaPet"); if (petSelect) petSelect.addEventListener("change", () => { app.gachaPet = petSelect.value; });
+  const slotSelect = byId("gachaSlot"); if (slotSelect) slotSelect.addEventListener("change", () => { app.gachaSlot = slotSelect.value; });
+  host.querySelectorAll("[data-pull]").forEach(button => button.addEventListener("click", () => {
+    const petId = byId("gachaPet").value, slot = byId("gachaSlot").value;
+    drawPermanentItem(button.dataset.pull, petId, slot);
+  }));
+  const seasonal = byId("seasonPullButton"); if (seasonal) seasonal.addEventListener("click", drawSeasonalItem);
+}
+function openGacha() { app.gachaPet = app.store.activePet; void loadCosmeticAssets().then(() => { renderGacha(); byId("gachaModal").showModal(); }); }
+function rollRarity() {
+  let roll = Math.random() * 100;
+  for (const row of GACHA_RATES) { roll -= row.rate; if (roll < 0) return row.id; }
+  return "A";
+}
+function grantAccessory(itemId) {
+  if (!app.store.ownedItems.includes(itemId)) app.store.ownedItems.push(itemId);
+}
+function pullOutcome(item, petId, cost, allowDuplicate = true) {
+  if (!item || app.store.coins < cost) return;
+  app.store.coins -= cost;
+  const duplicate = app.store.ownedItems.includes(item.id);
+  let outcome;
+  if (duplicate && allowDuplicate) {
+    const refund = Math.floor(cost / 2); app.store.coins += refund;
+    outcome = `抽中重複配件「${item.name}」，已退還 ${refund} 片鎏金箔。`;
+  } else {
+    grantAccessory(item.id); outcome = `獲得「${item.name}」！${PETS[petId].name}可以在更衣室試穿。`;
+  }
+  updateFoilBalance(); renderGacha();
+  const result = byId("gachaResult"); if (result) result.textContent = outcome;
+}
+function drawPermanentItem(mode, petId, slotId) {
+  const cost = mode === "random" ? 10 : mode === "pet" ? 20 : 35;
+  if (app.store.coins < cost) { byId("gachaResult").textContent = `鎏金箔不足；目前有 ${app.store.coins} 片。修復文物可獲得更多。`; return; }
+  const slot = ACCESSORY_SLOTS.find(item => item.id === slotId);
+  let pool = ACCESSORY_ITEMS.filter(item => !item.season && !item.milestone && (!slot || mode !== "slot" || item.slot === slot.id));
+  const rarity = rollRarity(), byRarity = pool.filter(item => item.rarity === rarity);
+  if (!byRarity.length) pool = pool.filter(item => item.rarity === "A"); else pool = byRarity;
+  const item = pool[Math.floor(Math.random() * pool.length)]; pullOutcome(item, petId, cost);
+}
+function drawSeasonalItem() {
+  const petId = app.store.activePet || "tiger", pool = ACCESSORY_ITEMS.filter(item => item.season === app.gachaSeason && !app.store.ownedItems.includes(item.id));
+  if (!pool.length) { byId("gachaResult").textContent = "這個特展匣已全部收齊，限定配件不會重複抽出。"; return; }
+  if (app.store.coins < 15) { byId("gachaResult").textContent = `鎏金箔不足；目前有 ${app.store.coins} 片。`; return; }
+  pullOutcome(pool[Math.floor(Math.random() * pool.length)], petId, 15, false);
+}
+
+function renderWardrobe() {
+  const host = byId("wardrobeContent"), petId = app.wardrobePet || app.store.activePet || "tiger", pet = PETS[petId];
+  const items = ACCESSORY_ITEMS.filter(item => item.season === (app.wardrobeSeason === "permanent" ? undefined : app.wardrobeSeason));
+  const selected = ACCESSORY_ITEMS.find(item => item.id === app.selectedAccessory) || items[0];
+  if (selected && app.wardrobeSeason !== "permanent" && selected.season !== app.wardrobeSeason) app.selectedAccessory = items[0]?.id || "head-01";
+  const current = ACCESSORY_ITEMS.find(item => item.id === app.selectedAccessory) || selected;
+  const owned = app.store.ownedItems.includes(current.id), equipped = app.store.equipped[petId]?.[current.slot] === current.id;
+  const isPreview = app.previewAccessory?.petId === petId && app.previewAccessory?.itemId === current.id;
+  const obtainText = current.milestone ? ACCESSORY_GET_TEXT[current.milestone] : current.season ? `透過「${ACCESSORY_SEASONS.find(item => item.id === current.season).name}」特展匣取得。` : "可在多寶格常駐池抽取；修復文物可累積鎏金箔。";
+  host.innerHTML = `<div class="season-tabs" role="tablist" aria-label="配件櫥窗">${ACCESSORY_SEASONS.map(season => `<button type="button" class="season-tab${app.wardrobeSeason === season.id ? " active" : ""}" data-wardrobe-season="${season.id}">${season.name}</button>`).join("")}</div>
+    <div class="wardrobe-pets">${app.store.unlockedPets.map(id => `<button class="pet-switch-tab${petId === id ? " active" : ""}" type="button" data-wardrobe-pet="${id}">${PETS[id].name}${id === app.store.activePet ? "・同行中" : ""}</button>`).join("")}</div>
+    <div class="wardrobe-layout"><section class="wardrobe-preview-panel"><div class="wardrobe-doll-stage" id="wardrobeDoll"></div><h3>${pet.name}的衣櫥</h3><p class="wardrobe-selected-name">${current.name}</p><p class="wardrobe-obtain">${owned ? equipped ? "已穿戴在這隻靈獸身上。" : "已收進配件庫，可自由穿戴。" : obtainText}</p><div class="wardrobe-item-actions">${owned ? `<button id="wardrobeWearButton" class="primary-button" type="button">${equipped ? "卸下配件" : "穿戴配件"}</button>` : `<button id="wardrobeTryButton" class="primary-button" type="button">${isPreview ? "結束試穿" : "臨時試穿"}</button>`}</div><div class="position-editor"><strong>位置微調</strong><div class="position-pad"><button type="button" data-adjust="up" aria-label="向上">↑</button><button type="button" data-adjust="left" aria-label="向左">←</button><button type="button" data-adjust="down" aria-label="向下">↓</button><button type="button" data-adjust="right" aria-label="向右">→</button></div><div class="scale-pad"><button type="button" data-adjust="smaller" aria-label="縮小">－</button><span>大小</span><button type="button" data-adjust="larger" aria-label="放大">＋</button></div></div></section><section class="accessory-catalog" aria-label="配件圖鑑">${items.map(item => `<button type="button" class="accessory-tile${app.selectedAccessory === item.id ? " selected" : ""}${app.store.ownedItems.includes(item.id) ? " owned" : " locked"}" data-accessory="${item.id}" aria-label="${item.name}${app.store.ownedItems.includes(item.id) ? "，已擁有" : "，點擊查看試穿方式"}"><span class="accessory-thumb"><img src="${app.accessoryArt.get(item.id) || ""}" alt="" loading="lazy"></span><span class="accessory-tile-name">${item.name}</span><span class="accessory-tile-state">${app.store.ownedItems.includes(item.id) ? "已入庫" : "未入庫・可試穿"}</span></button>`).join("")}</section></div>`;
+  const dollHost = byId("wardrobeDoll"); dollHost.replaceChildren(createPetDoll(petId, { preview: app.previewAccessory }));
+  host.querySelectorAll("[data-wardrobe-season]").forEach(button => button.addEventListener("click", () => { app.wardrobeSeason = button.dataset.wardrobeSeason; app.selectedAccessory = (ACCESSORY_ITEMS.find(item => item.season === (app.wardrobeSeason === "permanent" ? undefined : app.wardrobeSeason)) || ACCESSORY_ITEMS[0]).id; app.previewAccessory = null; renderWardrobe(); }));
+  host.querySelectorAll("[data-wardrobe-pet]").forEach(button => button.addEventListener("click", () => { app.wardrobePet = button.dataset.wardrobePet; app.previewAccessory = null; renderWardrobe(); }));
+  host.querySelectorAll("[data-accessory]").forEach(button => button.addEventListener("click", () => { app.selectedAccessory = button.dataset.accessory; app.previewAccessory = null; renderWardrobe(); }));
+  const tryButton = byId("wardrobeTryButton"); if (tryButton) tryButton.addEventListener("click", () => { app.previewAccessory = isPreview ? null : { petId, itemId: current.id }; renderWardrobe(); });
+  const wearButton = byId("wardrobeWearButton"); if (wearButton) wearButton.addEventListener("click", () => {
+    if (equipped) delete app.store.equipped[petId][current.slot]; else app.store.equipped[petId][current.slot] = current.id;
+    app.previewAccessory = null; renderWardrobe();
+  });
+  host.querySelectorAll("[data-adjust]").forEach(button => button.addEventListener("click", () => adjustSelectedAccessory(button.dataset.adjust)));
+}
+function openWardrobe() {
+  void loadCosmeticAssets().then(() => {
+    app.wardrobePet = app.store.activePet || app.store.unlockedPets[0] || "tiger";
+    app.wardrobeSeason = "permanent"; app.previewAccessory = null; renderWardrobe(); byId("wardrobeModal").showModal();
+  });
+}
+function adjustSelectedAccessory(action) {
+  const item = ACCESSORY_ITEMS.find(row => row.id === app.selectedAccessory), petId = app.wardrobePet || app.store.activePet;
+  if (!item || !petId) return;
+  let layout;
+  if (!app.previewAccessory && app.store.equipped[petId]?.[item.slot] !== item.id) app.previewAccessory = { petId, itemId: item.id };
+  if (app.previewAccessory?.petId === petId && app.previewAccessory.itemId === item.id) {
+    app.previewLayouts[item.id] ||= { ...accessoryLayout(petId, item) }; layout = app.previewLayouts[item.id];
+  } else {
+    app.store.outfitLayouts[petId][item.id] ||= { ...accessoryLayout(petId, item) }; layout = app.store.outfitLayouts[petId][item.id];
+  }
+  if (action === "up") layout.y = Math.max(5, layout.y - 2);
+  if (action === "down") layout.y = Math.min(95, layout.y + 2);
+  if (action === "left") layout.x = Math.max(5, layout.x - 2);
+  if (action === "right") layout.x = Math.min(95, layout.x + 2);
+  if (action === "smaller") layout.width = Math.max(8, layout.width - 4);
+  if (action === "larger") layout.width = Math.min(85, layout.width + 4);
+  app.store.adjustmentCount += 1;
+  const gifts = checkAccessoryMilestones();
+  if (gifts.length) byId("wardrobeTitle").textContent = `靈獸更衣室・獲得${gifts.length}份里程碑禮`;
+  renderWardrobe();
+}
+function grantMilestone(key, itemId) {
+  if (app.store.milestones.includes(key)) return false;
+  app.store.milestones.push(key); grantAccessory(itemId); return true;
+}
+function checkAccessoryMilestones() {
+  const gifts = [];
+  if (app.store.completed.length >= 3 && grantMilestone("jade3", "head-06")) gifts.push("《翠玉白菜》迷你髮夾");
+  if (app.store.adjustmentCount >= 5 && grantMilestone("adjust5", "head-07")) gifts.push("金繼微光蓮花簪");
+  return gifts;
 }
 
 function setCompanionLine(text) {
   const companion = byId("companion");
+  if (app.store.activePet) {
+    renderPetAvatar(byId("companionAvatar"), app.store.activePet);
+    void loadCosmeticAssets().then(() => renderPetAvatar(byId("companionAvatar"), app.store.activePet));
+  }
   byId("companionLine").textContent = text;
   companion.classList.remove("is-speaking");
   void companion.offsetWidth;
@@ -263,8 +612,11 @@ function setCompanionLine(text) {
   app.companionTimer = window.setTimeout(() => companion.classList.remove("is-speaking"), 2400);
 }
 function showReadyPrompt() {
-  const prompt = byId("readyPrompt"), source = document.querySelector(".companion-figure");
-  if (source) byId("readyMascot").replaceChildren(source.cloneNode(true));
+  const prompt = byId("readyPrompt");
+  if (app.store.activePet) {
+    const draw = () => byId("readyMascot").replaceChildren(createPetDoll(app.store.activePet, { className: "companion-figure" }));
+    draw(); void loadCosmeticAssets().then(draw);
+  }
   prompt.hidden = false;
   prompt.classList.remove("ready-enter");
   void prompt.offsetWidth;
@@ -458,6 +810,7 @@ async function enterWorkbench(artifact) {
   byId("repairStatus").textContent = "修復進行中"; byId("repairStatus").classList.remove("ready");
   byId("referenceButton").setAttribute("aria-pressed", "false");
   setCompanionLine(GAME_DATA.nodes.T.T1);
+  void loadCosmeticAssets();
   try {
     const asset = await loadArtifactImage(artifact);
     asset.cells.forEach(cell => { cell.placed = false; cell.x = null; cell.y = null; cell.screenRect = null; cell.trayRect = null; });
@@ -641,8 +994,14 @@ function finishWorkbench() {
       placements: app.game.cells.filter(cell => cell.placed).map(cell => ({ index: cell.index, x: cell.x, y: cell.y })) },
     timestamp: new Date().toISOString()
   };
+  const alreadyCollected = app.store.completed.includes(app.current.id);
+  entry.foilEarned = alreadyCollected ? 3 : 10;
+  entry.milestones = [];
+  app.store.coins += entry.foilEarned;
   app.pendingResult = entry;
   app.store.completed = [...new Set([...app.store.completed, app.current.id])];
+  if (behavior === "B4" && grantMilestone("b4", "base-07")) entry.milestones.push("金繼留白小畫框背景");
+  entry.milestones.push(...checkAccessoryMilestones());
   app.store.history.push(entry); app.store.history = app.store.history.slice(-100); saveStore();
   renderResult(entry); showScreen("result");
 }
@@ -658,6 +1017,7 @@ function renderResult(entry) {
   byId("resultPoem").textContent = artifact.poem;
   byId("resultActionReview").textContent = GAME_DATA.nodes.B[entry.behavior];
   byId("resultDirectionReview").textContent = GAME_DATA.nodes.A[entry.direction] || GAME_DATA.nodes.A.A0;
+  byId("foilReward").textContent = `獲得 ${entry.foilEarned} 片鎏金箔${entry.milestones.length ? `　✦　里程碑贈禮：${entry.milestones.join("、")}` : ""}`;
   byId("resultFact").textContent = artifact.fact;
   byId("resultSymbolNote").textContent = artifact.note;
   byId("nextArtifactButton").textContent = "前往下一件 ›";
@@ -738,7 +1098,7 @@ function bindEvents() {
   byId("pretestBackButton").addEventListener("click", () => showScreen("home"));
   byId("pretestSkipButton").addEventListener("click", () => finishPretest(true));
   byId("enterHallButton").addEventListener("click", () => finishPretest(false));
-  byId("continueToHallButton").addEventListener("click", () => { showScreen("hall"); renderHall(); });
+  byId("continueToHallButton").addEventListener("click", openInitialPetChoice);
   byId("designInfoButton").addEventListener("click", () => byId("designModal").showModal());
   byId("backToHallButton").addEventListener("click", () => { showScreen("hall"); renderHall(); });
   byId("referenceButton").addEventListener("click", () => { app.reference = !app.reference; byId("referenceButton").setAttribute("aria-pressed", String(app.reference)); drawWorkbench(); });
@@ -762,6 +1122,11 @@ function bindEvents() {
   });
   byId("journeyButton").addEventListener("click", showJourney);
   byId("journeyHallButton").addEventListener("click", () => { showScreen("hall"); renderHall(); });
+  byId("activeSpiritBadge").addEventListener("click", openSpiritPavilion);
+  byId("spiritButton").addEventListener("click", openSpiritPavilion);
+  byId("gachaButton").addEventListener("click", openGacha);
+  byId("wardrobeButton").addEventListener("click", openWardrobe);
+  document.querySelectorAll(".gallery-tab").forEach(button => button.addEventListener("click", () => { app.activeGallery = button.dataset.gallery; renderHall(); }));
   const canvas = byId("repairCanvas");
   canvas.addEventListener("pointerdown", pointerDown); canvas.addEventListener("pointermove", pointerMove);
   canvas.addEventListener("pointerup", pointerUp); canvas.addEventListener("pointercancel", pointerCancel); canvas.addEventListener("lostpointercapture", pointerCancel);

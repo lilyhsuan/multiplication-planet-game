@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261215-3">
+  <link rel="stylesheet" href="./style.css?v=20261215-4">
 </head>
 <body>
   <div class="page-shell">
@@ -78,7 +78,7 @@
           <div>
             <p class="eyebrow">IMPERIAL JADE GALLERY</p>
             <h1 id="hallTitle">典藏大廳</h1>
-            <p>六件玉器已陳列於此。挑一件開始，或回來繼續尚未修復的作品。</p>
+          <p>玉器珍藏已開放。挑一件開始，或回來繼續尚未修復的作品。</p>
           </div>
           <div class="hall-seal" aria-hidden="true"><span>內廷</span><b>珍藏</b></div>
         </div>
@@ -87,9 +87,24 @@
             <img id="hallPersonaImage" alt="" decoding="async">
             <div><span>本次修復角色</span><strong id="hallPersonaName">自在的玉作匠</strong></div>
           </div>
-          <p id="hallWhisper" class="hall-whisper">小炭在偏殿等你。</p>
-          <button id="journeyButton" class="secondary-button" type="button" hidden>查看修復旅程總結</button>
+          <button id="activeSpiritBadge" class="active-spirit-badge" type="button" aria-label="切換陪伴靈獸">
+            <span id="activeSpiritAvatar" class="active-spirit-avatar"></span><span><small>目前同行靈獸</small><strong id="activeSpiritName">尚未選擇</strong></span><b aria-hidden="true">⌄</b>
+          </button>
+          <p id="hallWhisper" class="hall-whisper">靈獸已在偏殿候你。</p>
+          <div class="hall-tools">
+            <span class="foil-balance" id="hallFoilBalance">鎏金箔 0</span>
+            <button id="spiritButton" class="secondary-button" type="button">靈獸閣</button>
+            <button id="wardrobeButton" class="secondary-button" type="button">靈獸更衣室</button>
+            <button id="gachaButton" class="secondary-button" type="button">多寶格</button>
+            <button id="journeyButton" class="secondary-button" type="button" hidden>修復旅程總結</button>
+          </div>
         </div>
+        <nav class="gallery-tabs" aria-label="展館切換">
+          <button type="button" class="gallery-tab active" data-gallery="jade" aria-selected="true">玉器館</button>
+          <button type="button" class="gallery-tab" data-gallery="porcelain" aria-selected="false">瓷器館</button>
+          <button type="button" class="gallery-tab" data-gallery="textile" aria-selected="false">織品館</button>
+          <button type="button" class="gallery-tab" data-gallery="painting" aria-selected="false">書畫館</button>
+        </nav>
         <div class="collection-grid" id="collectionGrid" aria-label="玉器藏品"></div>
         <p class="hall-footnote">本次開啟期間會保留收藏狀態；重新整理頁面後將重新開始。</p>
       </section>
@@ -108,7 +123,7 @@
               <section class="ready-prompt-card" role="dialog" aria-modal="false" aria-labelledby="readyPromptTitle" aria-describedby="readyPromptDescription">
                 <div class="ready-mascot" id="readyMascot" aria-hidden="true"></div>
                 <div class="ready-prompt-content">
-                  <p class="eyebrow">小炭的呈獻小箋</p>
+                  <p class="eyebrow">靈獸的呈獻小箋</p>
                   <h2 id="readyPromptTitle">現在的樣子已經可以呈現了。</h2>
                   <p id="readyPromptDescription">你可以直接放入典藏櫃，或繼續調整玉片的位置。</p>
                   <div class="ready-prompt-actions">
@@ -125,23 +140,9 @@
           <div class="bench-lower">
             <div class="companion" id="companion">
               <div class="companion-stage" aria-hidden="true">
-                <span class="companion-spark spark-one">✦</span><span class="companion-spark spark-two">·</span><span class="companion-spark spark-three">✧</span>
-                <svg class="companion-figure" viewBox="0 0 120 108" xmlns="http://www.w3.org/2000/svg" focusable="false">
-                  <ellipse cx="61" cy="99" rx="37" ry="6" fill="#0c1712" opacity=".22"/>
-                  <path d="M22 42q-14-13-17 1-2 8 11 13m74-18q16-15 20-1 2 9-11 15M37 22Q25 7 36 4q9-2 13 14m20-2q4-18 15-12 8 5 1 19M28 68Q8 63 10 78q2 9 19 9m62-20q19-8 21 6 1 10-18 11" fill="#2b302b" stroke="#161c17" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M20 53q-3-24 16-32l9-11 12 8q15-6 27 3l11-4 2 14q15 14 7 35l3 13-14 4q-14 17-34 11l-14 6-7-12Q18 78 20 53Z" fill="#252a25" stroke="#111914" stroke-width="2.5" stroke-linejoin="round"/>
-                  <path d="M31 33q4-8 10-5m36-4q7-3 11 3M22 64q-5 5 0 10m79-20q5 5 2 10" fill="none" stroke="#50554c" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-                  <circle cx="49" cy="51" r="5.5" fill="#f0dfb6"/><circle cx="73" cy="49" r="5.5" fill="#f0dfb6"/>
-                  <circle cx="50" cy="52" r="2.4" fill="#547966"/><circle cx="74" cy="50" r="2.4" fill="#547966"/>
-                  <path d="M56 61q4 4 8-1" fill="none" stroke="#d5b775" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M37 66q23-14 47-1l-5 20q-18 9-39-1Z" fill="#547966" stroke="#b99958" stroke-width="2"/>
-                  <path d="m41 67 19 11 20-11m-20 11v7" fill="none" stroke="#e4d09a" stroke-width="2"/>
-                  <path d="M87 68q13 9 17 21l-5 4q-9-8-19-11" fill="#252a25" stroke="#111914" stroke-width="2" stroke-linecap="round"/>
-                  <path d="m100 89 5 10-5 2-6-9" fill="#b58a47" stroke="#60482c" stroke-width="2"/>
-                  <path d="M13 30q7-8 11-2m80 68q8 1 10-5M20 91l3-3m76-75 3-4" fill="none" stroke="#806742" stroke-width="2" stroke-linecap="round"/>
-                </svg>
+                <div class="companion-figure" id="companionAvatar"></div>
               </div>
-              <div class="companion-bubble" aria-live="polite"><span class="companion-name">小炭・修補小幫手</span><p id="companionLine"></p><span class="bubble-flourish" aria-hidden="true">玉色如新　✦　自在拼合</span></div>
+              <div class="companion-bubble" aria-live="polite"><span class="companion-name" id="companionName">靈獸・修補小幫手</span><p id="companionLine"></p><span class="bubble-flourish" aria-hidden="true">玉色如新　✦　自在拼合</span></div>
             </div>
             <div class="bench-controls" aria-label="工作台操作">
               <button class="tool-button" id="referenceButton" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> 輪廓底圖參考</button>
@@ -165,7 +166,7 @@
           </div>
           <div class="result-copy">
             <section class="result-section"><h2>這件玉器</h2><p id="resultPoem"></p></section>
-            <section class="result-section"><h2>這次的行動回顧</h2><p id="resultActionReview"></p><p class="direction-review" id="resultDirectionReview"></p></section>
+            <section class="result-section"><h2>這次的行動回顧</h2><p id="resultActionReview"></p><p class="direction-review" id="resultDirectionReview"></p><p id="foilReward" class="foil-reward"></p></section>
             <section class="result-section knowledge-section"><h2>典藏小檔案</h2><p id="resultFact"></p><p class="symbol-note" id="resultSymbolNote"></p></section>
             <div class="result-actions"><button class="secondary-button" id="resultHallButton" type="button">返回典藏大廳</button><button class="primary-button" id="nextArtifactButton" type="button">前往下一件 <span aria-hidden="true">›</span></button></div>
           </div>
@@ -222,10 +223,22 @@
     </div>
   </dialog>
 
+  <dialog class="modal" id="petChoiceModal" aria-labelledby="petChoiceTitle">
+    <div class="modal-content ornate-frame"><p class="eyebrow">FIRST COMPANION</p><h2 id="petChoiceTitle">選擇初始陪伴靈獸</h2><p>入殿前，先邀請一位靈獸同行。另一位之後可在靈獸閣喚醒。</p><div id="petChoiceCards" class="pet-choice-grid"></div></div>
+  </dialog>
+  <dialog class="modal wide-modal" id="spiritModal" aria-labelledby="spiritTitle">
+    <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="spiritModal" aria-label="關閉靈獸閣">×</button><p class="eyebrow">SPIRIT PAVILION</p><h2 id="spiritTitle">靈獸閣</h2><p id="spiritBalance" class="foil-balance"></p><div id="spiritCards" class="spirit-grid"></div></div>
+  </dialog>
+  <dialog class="modal wide-modal" id="gachaModal" aria-labelledby="gachaTitle">
+    <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="gachaModal" aria-label="關閉多寶格">×</button><p class="eyebrow">TREASURE CASE</p><h2 id="gachaTitle">多寶格</h2><div id="gachaContent"></div></div>
+  </dialog>
+  <dialog class="modal wide-modal wardrobe-modal" id="wardrobeModal" aria-labelledby="wardrobeTitle">
+    <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="wardrobeModal" aria-label="關閉靈獸更衣室">×</button><p class="eyebrow">SPIRIT WARDROBE</p><h2 id="wardrobeTitle">靈獸更衣室</h2><div id="wardrobeContent"></div></div>
+  </dialog>
   <dialog class="modal" id="messageModal" aria-labelledby="messageTitle">
-    <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="messageModal" aria-label="關閉">×</button><p class="eyebrow">PALACE NOTE</p><h2 id="messageTitle">小炭的信</h2><div id="messageBody" class="message-body"></div><div class="modal-actions"><button class="primary-button" type="button" data-close="messageModal">收下這封信</button></div></div>
+    <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="messageModal" aria-label="關閉">×</button><p class="eyebrow">PALACE NOTE</p><h2 id="messageTitle">宮中小箋</h2><div id="messageBody" class="message-body"></div><div class="modal-actions"><button class="primary-button" type="button" data-close="messageModal">收下這封信</button></div></div>
   </dialog>
 
-  <script src="./app.js?v=20261215-3" defer></script>
+  <script src="./app.js?v=20261215-4" defer></script>
 </body>
 </html>
