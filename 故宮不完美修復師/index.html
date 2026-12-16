@@ -4,18 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1C2B24">
-  <meta name="description" content="走進古宮修復室，親手拼合六件玉器，為保留的痕跡添上一道象徵性的金線。">
-  <title>故宮不完美修復師｜玉器修復室</title>
+  <meta name="description" content="走進宮廷修復工坊，親手拼合珍藏文物，依自己的步調完成呈獻。">
+  <title>故宮不完美修復師｜典藏修復工坊</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261215-4">
+  <link rel="stylesheet" href="./style.css?v=20261217-1">
 </head>
 <body>
   <div class="page-shell">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="回到修復室首頁" data-route="home"><span class="brand-mark" aria-hidden="true">宮</span><span>故宮不完美修復師</span></a>
-      <button class="quiet-button" id="designInfoButton" type="button">設計理念</button>
     </header>
 
     <main>
@@ -27,15 +26,15 @@
           <div class="lantern lantern-left">✦</div><div class="lantern lantern-right">✦</div>
         </div>
         <div class="home-copy ornate-frame">
-          <p class="eyebrow">PALACE JADE RESTORATION ROOM</p>
+          <p class="eyebrow">PALACE RESTORATION STUDIO</p>
           <h1 id="homeTitle">故宮不完美修復師</h1>
-          <p class="home-subtitle">宮門已開，六件古玉靜候一雙願意停留的手。</p>
-          <p class="home-note">在宣紙與墨綠之間，拾起玉石碎片。金色修補線只是遊戲裡的象徵，留下的痕跡，也能成為作品的一部分。</p>
+          <p class="home-subtitle">「宮門已開，傳世珍藏靜候一雙願意停留的手。」</p>
+          <p class="home-note">在宣紙與墨綠之間拾起文物碎片，依自己的步調拼合、停留與呈獻。</p>
           <div class="home-actions">
             <button class="primary-button" id="startButton" type="button">開始一段修復旅程 <span aria-hidden="true">›</span></button>
             <button class="text-button" id="skipPretestButton" type="button">略過前測，直接入殿</button>
           </div>
-          <div class="home-footer"><span>玉器修復室</span><span aria-hidden="true">◆</span><span>依自己的步調即可</span></div>
+          <div class="home-footer"><span>故宮不完美修復師</span><span aria-hidden="true">◆</span><span>依自己的步調即可</span></div>
         </div>
       </section>
 
@@ -57,7 +56,7 @@
         <div class="section-heading">
           <p class="eyebrow">YOUR RESTORATION ROLE</p>
           <h1 id="personaTitle">帶著自己的步調入殿</h1>
-          <p>依照剛才的選擇，這趟旅程有一個象徵性的修復角色陪你開始。</p>
+          <p>依照剛才的選擇，這趟旅程有一位修復職人角色陪你開始。</p>
         </div>
         <article class="persona-intro ornate-frame">
           <div class="persona-portrait" id="personaPortrait" aria-hidden="true"></div>
@@ -65,7 +64,6 @@
             <p class="persona-adjective" id="personaAdjective"></p>
             <h2 id="personaRoleName"></h2>
             <p id="personaDescription"></p>
-            <p class="persona-disclaimer">這是依本次選擇生成的遊戲角色，借用傳統修作職人的意象，不是固定的人格分類。</p>
           </div>
         </article>
         <div class="section-actions">
@@ -76,9 +74,9 @@
       <section class="screen hall-screen" id="hallScreen" aria-labelledby="hallTitle" hidden>
         <div class="hall-banner ornate-frame">
           <div>
-            <p class="eyebrow">IMPERIAL JADE GALLERY</p>
+            <p class="eyebrow">IMPERIAL TREASURE GALLERY</p>
             <h1 id="hallTitle">典藏大廳</h1>
-          <p>玉器珍藏已開放。挑一件開始，或回來繼續尚未修復的作品。</p>
+          <p>「玉器、瓷器、銅器三館已開放；挑一件開始，或繼續尚未修復的作品。」</p>
           </div>
           <div class="hall-seal" aria-hidden="true"><span>內廷</span><b>珍藏</b></div>
         </div>
@@ -90,22 +88,26 @@
           <button id="activeSpiritBadge" class="active-spirit-badge" type="button" aria-label="切換陪伴靈獸">
             <span id="activeSpiritAvatar" class="active-spirit-avatar"></span><span><small>目前同行靈獸</small><strong id="activeSpiritName">尚未選擇</strong></span><b aria-hidden="true">⌄</b>
           </button>
-          <p id="hallWhisper" class="hall-whisper">靈獸已在偏殿候你。</p>
+          <div class="hall-spirit-note"><p id="hallWhisper" class="hall-whisper">「靈獸陪你收好修復腰牌，三座展館已為你敞開。」</p></div>
           <div class="hall-tools">
             <span class="foil-balance" id="hallFoilBalance">鎏金箔 0</span>
-            <button id="spiritButton" class="secondary-button" type="button">靈獸閣</button>
-            <button id="wardrobeButton" class="secondary-button" type="button">靈獸更衣室</button>
-            <button id="gachaButton" class="secondary-button" type="button">多寶格</button>
-            <button id="journeyButton" class="secondary-button" type="button" hidden>修復旅程總結</button>
+            <div class="hall-top-actions"><button id="journeyButton" class="secondary-button" type="button" hidden>修復旅程總結</button><button id="guideButton" class="guide-button" type="button" aria-label="開啟修復指南" aria-haspopup="dialog">!</button></div>
           </div>
         </div>
+        <nav class="hall-quick-links" aria-label="靈獸與珍玩">
+          <button id="spiritButton" class="quick-link" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c1-6 4-10 8-10s7 4 8 10M7 16l-3 4m13-4 3 4M8 10 6 8m10 2 2-2M9 16h.01M15 16h.01M10 19h4"/></svg><span>靈獸閣</span></button>
+          <button id="wardrobeButton" class="quick-link" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4m0 0-7 3 2 10h10l2-10-7-3Zm-4 6 4 2 4-2"/></svg><span>更衣室</span></button>
+          <button id="gachaButton" class="quick-link" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 12 4l8 5v11H4V9Zm0 0h16M8 9v3m8-3v3m-6 2 2 2 2-2"/></svg><span>多寶格</span></button>
+        </nav>
         <nav class="gallery-tabs" aria-label="展館切換">
           <button type="button" class="gallery-tab active" data-gallery="jade" aria-selected="true">玉器館</button>
           <button type="button" class="gallery-tab" data-gallery="porcelain" aria-selected="false">瓷器館</button>
+          <button type="button" class="gallery-tab" data-gallery="bronze" aria-selected="false">銅器館</button>
           <button type="button" class="gallery-tab" data-gallery="textile" aria-selected="false">織品館</button>
           <button type="button" class="gallery-tab" data-gallery="painting" aria-selected="false">書畫館</button>
         </nav>
-        <div class="collection-grid" id="collectionGrid" aria-label="玉器藏品"></div>
+        <p id="threeTourProgress" class="tour-progress"></p>
+        <div class="collection-grid" id="collectionGrid" aria-label="典藏文物"></div>
         <p class="hall-footnote">本次開啟期間會保留收藏狀態；重新整理頁面後將重新開始。</p>
       </section>
 
@@ -117,7 +119,7 @@
         </div>
         <div class="workbench-frame">
           <div class="workbench-canvas-wrap" id="canvasWrap">
-            <canvas id="repairCanvas" tabindex="0" aria-label="玉器修復工作台，可自由拖曳、移動玉器碎片"></canvas>
+            <canvas id="repairCanvas" tabindex="0" aria-label="文物修復工作台，可自由拖曳、移動文物碎片"></canvas>
             <div class="ready-prompt" id="readyPrompt" hidden>
               <div class="ready-prompt-scrim" aria-hidden="true"></div>
               <section class="ready-prompt-card" role="dialog" aria-modal="false" aria-labelledby="readyPromptTitle" aria-describedby="readyPromptDescription">
@@ -125,7 +127,7 @@
                 <div class="ready-prompt-content">
                   <p class="eyebrow">靈獸的呈獻小箋</p>
                   <h2 id="readyPromptTitle">現在的樣子已經可以呈現了。</h2>
-                  <p id="readyPromptDescription">你可以直接放入典藏櫃，或繼續調整玉片的位置。</p>
+                  <p id="readyPromptDescription">所有碎片都已上台。此刻停手即可獲得最高酬謝，也可以繼續調整位置。</p>
                   <div class="ready-prompt-actions">
                     <button class="secondary-button" id="readyContinueButton" type="button">繼續修復</button>
                     <button class="primary-button" id="readyCollectButton" type="button">直接放入典藏櫃</button>
@@ -133,6 +135,8 @@
                 </div>
               </section>
             </div>
+            <div class="pet-nudge" id="petNudge" hidden aria-live="polite"><span class="pet-nudge-avatar" id="petNudgeAvatar"></span><span id="petNudgeText"></span></div>
+            <div class="seal-overlay" id="sealOverlay" hidden aria-hidden="true"><span class="seal-ripple"></span><b id="sealMark">恰到好處</b><i></i></div>
             <div class="canvas-corner corner-tl" aria-hidden="true"></div><div class="canvas-corner corner-tr" aria-hidden="true"></div>
             <div class="canvas-corner corner-bl" aria-hidden="true"></div><div class="canvas-corner corner-br" aria-hidden="true"></div>
             <button class="paper-label" id="tutorialAgainButton" type="button">查看操作</button>
@@ -142,32 +146,34 @@
               <div class="companion-stage" aria-hidden="true">
                 <div class="companion-figure" id="companionAvatar"></div>
               </div>
-              <div class="companion-bubble" aria-live="polite"><span class="companion-name" id="companionName">靈獸・修補小幫手</span><p id="companionLine"></p><span class="bubble-flourish" aria-hidden="true">玉色如新　✦　自在拼合</span></div>
+              <div class="companion-bubble" aria-live="polite"><span class="companion-name" id="companionName">靈獸・修補小幫手</span><p id="companionLine"></p><span class="bubble-flourish" aria-hidden="true">珍藏留痕　✦　自在拼合</span></div>
             </div>
             <div class="bench-controls" aria-label="工作台操作">
               <button class="tool-button" id="referenceButton" type="button" aria-pressed="false"><span aria-hidden="true">◉</span> 輪廓底圖參考</button>
               <button class="tool-button" id="reshuffleButton" type="button"><span aria-hidden="true">⌘</span> 重新打散</button>
-              <button class="finish-button" id="finishButton" type="button">完成呈獻 <span aria-hidden="true">›</span></button>
+              <button class="finish-button" id="finishButton" type="button" disabled>完成呈獻 <span aria-hidden="true">›</span></button>
             </div>
           </div>
         </div>
-        <p class="canvas-hint">玉片可在工作台上自由擺放，不會自動吸附。輪廓參考可自行開關；拖回托盤則保留留白。</p>
+        <p class="canvas-hint">碎片可在工作台上自由擺放，不會自動吸附。輪廓參考可自行開關；拖回托盤則保留留白。</p>
       </section>
 
       <section class="screen result-screen" id="resultScreen" aria-labelledby="resultTitle" hidden>
         <div class="result-heading"><p class="eyebrow">RESTORATION RECORD</p><h1 id="resultTitle">一件作品，一段停留</h1><p id="resultArtifactName"></p></div>
         <article class="result-card ornate-frame">
           <div class="result-side">
-            <div class="result-art-wrap"><canvas id="resultCanvas" aria-label="本次修復作品"></canvas><span class="result-art-label">金線為遊戲象徵</span></div>
+            <div class="result-art-wrap"><canvas id="resultCanvas" aria-label="本次修復作品"></canvas></div>
             <section class="result-persona" aria-label="本次旅程角色">
               <div class="result-persona-portrait" id="resultPersonaPortrait" aria-hidden="true"></div>
-              <div><p class="persona-adjective" id="resultPersonaAdjective"></p><h2 id="resultPersonaName"></h2><p id="resultPersonaDescription"></p></div>
+              <div><p class="persona-adjective" id="resultPersonaAdjective"></p><h2 id="resultPersonaName"></h2></div>
+              <div class="result-stamps"><span class="seal-badge" id="sealBadge">恰到好處</span><p id="foilReward" class="foil-reward"></p></div>
             </section>
           </div>
           <div class="result-copy">
-            <section class="result-section"><h2>這件玉器</h2><p id="resultPoem"></p></section>
-            <section class="result-section"><h2>這次的行動回顧</h2><p id="resultActionReview"></p><p class="direction-review" id="resultDirectionReview"></p><p id="foilReward" class="foil-reward"></p></section>
-            <section class="result-section knowledge-section"><h2>典藏小檔案</h2><p id="resultFact"></p><p class="symbol-note" id="resultSymbolNote"></p></section>
+            <section class="result-section result-timing"><h2>落子與微調</h2><div id="timingBar" class="timing-bar" aria-label="落子期與微調期比例"><span id="placementSegment"></span><span id="adjustmentSegment"></span></div><div class="timing-labels"><span id="placementTime">落子期 0s</span><span id="adjustmentTime">微調期 0s</span></div><div class="result-metrics"><span id="metricRepositions">單片最多重調：0 次</span><span id="metricLongestDrag">單片最久猶豫：0 秒</span><b id="sealTitle">恰到好處</b></div></section>
+            <section class="result-section"><h2>這次的行動回顧</h2><p id="resultActionReview"></p><p class="direction-review" id="resultDirectionReview"></p></section>
+            <section class="result-section"><h2>修復手記</h2><p id="resultPoem"></p></section>
+            <details class="result-section knowledge-section"><summary>▸ 展開典藏小檔案</summary><p id="resultFact"></p></details>
             <div class="result-actions"><button class="secondary-button" id="resultHallButton" type="button">返回典藏大廳</button><button class="primary-button" id="nextArtifactButton" type="button">前往下一件 <span aria-hidden="true">›</span></button></div>
           </div>
         </article>
@@ -175,13 +181,14 @@
 
       <section class="screen journey-screen" id="journeyScreen" aria-labelledby="journeyTitle" hidden>
         <div class="section-heading"><p class="eyebrow">A QUIET RESTORATION JOURNEY</p><h1 id="journeyTitle">修復旅程總結</h1><p>依完成時間回看每次作品與留下的選擇。</p></div>
-        <div id="journeyEntries" class="journey-entries"></div>
+        <article class="journey-overview"><div class="journey-companion"><div id="journeyPet" class="journey-pet"></div><p id="journeyRole"></p><p>你已經依照自己的步調走過了這幾件藏品的修復時光。不必急著把所有展櫃一次填滿，此刻停在這裡，就已經是一段完整而足夠的旅程。</p></div><div class="journey-charts"><section><h2>金繼放手曲線</h2><svg id="journeyLineChart" viewBox="0 0 360 150" role="img" aria-label="每件作品的微調時間"></svg></section><section><h2>玉璧步調比例</h2><svg id="journeyDonutChart" viewBox="0 0 180 180" role="img" aria-label="從容落子與執著雕琢件數"></svg></section></div></article>
+        <h2 class="mini-exhibition-title">我的金繼微特展</h2><div id="journeyEntries" class="journey-entries"></div>
         <div class="journey-ending ornate-frame"><p id="journeyEnding"></p></div>
         <div class="section-actions"><button class="primary-button" id="journeyHallButton" type="button">返回典藏大廳</button></div>
       </section>
     </main>
 
-    <footer class="site-footer"><span>宮燈未熄，玉色長明</span><span aria-hidden="true">◆</span><span>一場以拼合與留白為題的互動體驗</span></footer>
+    <footer class="site-footer"><span>宮燈未熄，珍藏長明</span><span aria-hidden="true">◆</span><span>一場以拼合與留白為題的互動體驗</span></footer>
   </div>
 
   <div class="gate-transition" id="gateTransition" aria-hidden="true" hidden>
@@ -195,31 +202,13 @@
   <dialog class="modal" id="tutorialModal" aria-labelledby="tutorialTitle">
     <div class="modal-content ornate-frame">
       <button class="modal-close" type="button" data-close="tutorialModal" aria-label="關閉說明">×</button>
-      <p class="eyebrow">WORKBENCH GUIDE</p><h2 id="tutorialTitle">讓玉片回到畫面裡</h2>
+      <p class="eyebrow">WORKBENCH GUIDE</p><h2 id="tutorialTitle">讓文物碎片回到畫面裡</h2>
       <div class="tutorial-steps">
-        <div class="tutorial-step"><svg viewBox="0 0 92 72" aria-hidden="true"><path d="M15 49 30 17 48 28 63 12 78 49Z" fill="#d8e0cb" stroke="#718473" stroke-width="2"/><path d="m20 43 19-8 13 12M48 28l3 19" fill="none" stroke="#c39240" stroke-width="3"/><path d="M15 57h63" stroke="#9c7842" stroke-width="2"/><circle cx="30" cy="58" r="4" fill="#2b4c7e"/><circle cx="48" cy="58" r="4" fill="#2b4c7e"/></svg><p><b>01　拖起碎片</b><span>從下方宣紙托盤，拖曳一片玉石。</span></p></div>
+        <div class="tutorial-step"><svg viewBox="0 0 92 72" aria-hidden="true"><path d="M15 49 30 17 48 28 63 12 78 49Z" fill="#d8e0cb" stroke="#718473" stroke-width="2"/><path d="m20 43 19-8 13 12M48 28l3 19" fill="none" stroke="#c39240" stroke-width="3"/><path d="M15 57h63" stroke="#9c7842" stroke-width="2"/><circle cx="30" cy="58" r="4" fill="#2b4c7e"/><circle cx="48" cy="58" r="4" fill="#2b4c7e"/></svg><p><b>01　拖起碎片</b><span>從下方宣紙托盤，拖曳一片文物碎片。</span></p></div>
         <div class="tutorial-step"><svg viewBox="0 0 92 72" aria-hidden="true"><path d="M12 48 24 21 39 17 46 31 37 51Z" fill="#d8e0cb" stroke="#718473" stroke-width="2"/><path d="m22 44 14-14" fill="none" stroke="#e5c170" stroke-width="3"/><path d="m52 48 9-29 18 9 2 20Z" fill="#c9d5c0" stroke="#718473" stroke-width="2"/><path d="m57 42 12-11" fill="none" stroke="#e5c170" stroke-width="3"/><circle cx="47" cy="14" r="2" fill="#c5a059"/><circle cx="48" cy="58" r="2" fill="#c5a059"/></svg><p><b>02　自由擺放</b><span>放在你想呈現的位置；工作台不會自動吸附。</span></p></div>
       </div>
-      <p class="modal-note">碎片沿文物剪影裁切並保留透明外形。想參考整體輪廓時可開啟底圖；不需要對準固定位置。把玉片拖回托盤即可保留留白。</p>
+      <p class="modal-note">碎片沿文物外形裁切。可以自由擺放，不需要對準固定位置；把碎片拖回托盤即可保留留白。</p>
       <div class="modal-actions"><button class="secondary-button" type="button" data-close="tutorialModal">知道了</button></div>
-    </div>
-  </dialog>
-
-  <dialog class="modal" id="designModal" aria-labelledby="designModalTitle">
-    <div class="modal-content ornate-frame design-content">
-      <button class="modal-close" type="button" data-close="designModal" aria-label="關閉設計理念">×</button>
-      <p class="eyebrow">DESIGN NOTES</p><h2 id="designModalTitle">設計理念</h2>
-      <p>這段體驗把修復拆成「挑選、拼合、停手、回看」幾個可自由決定的動作；不設倒數、分數或完成門檻，讓每個人都能依照當下狀態留在想停留的位置。</p>
-      <h3>遊戲化概念與實際做法</h3>
-      <div class="table-scroll"><table><thead><tr><th>概念</th><th>遊戲中的做法</th></tr></thead><tbody>
-        <tr><td>自主選擇</td><td>可跳過前測；六件藏品自由挑選；隨時完成呈獻。</td></tr>
-        <tr><td>可見的進展</td><td>金線隨拼合出現，「已可呈現」只描述當前狀態，不是分數。</td></tr>
-        <tr><td>行動回看</td><td>成果卡依實際拼合與停手時機回顧這次選擇。</td></tr>
-        <tr><td>保留未完成</td><td>未拼合碎片以留白保存在作品裡，沒有鎖定或懲罰。</td></tr>
-        <tr><td>循序探索</td><td>典藏大廳顯示本次開啟期間已修復的藏品與旅程摘要；重新整理頁面後會重新開始。</td></tr>
-      </tbody></table></div>
-      <p class="source-note"><b>資料說明：</b>文物名稱、介紹與遊戲文案依隨附企劃及 Excel 內容整理。故宮 Open Data 為後續可查閱的公開資料來源；本版本未連線擷取資料。遊戲金繼線為象徵性設計，不代表文物的歷史修復方式。</p>
-      <div class="modal-actions"><button class="secondary-button" type="button" data-close="designModal">返回遊戲</button></div>
     </div>
   </dialog>
 
@@ -230,7 +219,7 @@
     <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="spiritModal" aria-label="關閉靈獸閣">×</button><p class="eyebrow">SPIRIT PAVILION</p><h2 id="spiritTitle">靈獸閣</h2><p id="spiritBalance" class="foil-balance"></p><div id="spiritCards" class="spirit-grid"></div></div>
   </dialog>
   <dialog class="modal wide-modal" id="gachaModal" aria-labelledby="gachaTitle">
-    <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="gachaModal" aria-label="關閉多寶格">×</button><p class="eyebrow">TREASURE CASE</p><h2 id="gachaTitle">多寶格</h2><div id="gachaContent"></div></div>
+    <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="gachaModal" aria-label="關閉多寶格">×</button><p class="eyebrow">TREASURE CASE</p><div class="modal-title-row"><h2 id="gachaTitle">多寶格</h2><button id="gachaGuideButton" class="guide-button guide-button-dark" type="button" aria-label="多寶格說明">!</button></div><div id="gachaContent"></div></div>
   </dialog>
   <dialog class="modal wide-modal wardrobe-modal" id="wardrobeModal" aria-labelledby="wardrobeTitle">
     <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="wardrobeModal" aria-label="關閉靈獸更衣室">×</button><p class="eyebrow">SPIRIT WARDROBE</p><h2 id="wardrobeTitle">靈獸更衣室</h2><div id="wardrobeContent"></div></div>
@@ -239,6 +228,15 @@
     <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="messageModal" aria-label="關閉">×</button><p class="eyebrow">PALACE NOTE</p><h2 id="messageTitle">宮中小箋</h2><div id="messageBody" class="message-body"></div><div class="modal-actions"><button class="primary-button" type="button" data-close="messageModal">收下這封信</button></div></div>
   </dialog>
 
-  <script src="./app.js?v=20261215-4" defer></script>
+  <dialog class="modal guide-modal" id="guideModal" aria-labelledby="guideTitle">
+    <div class="modal-content double-frame"><button class="modal-close" type="button" data-close="guideModal" aria-label="關閉修復指南">×</button><p class="eyebrow">PALACE FIELD NOTES</p><h2 id="guideTitle">修復指南與旅程札記</h2><div class="guide-accordion">
+      <details><summary>一、修復指南與鎏金箔獲取</summary><div><p><b>【拼合與完成】</b>將托盤內的所有碎片拖曳至工作台拼合。系統不設強制吸附，留有自然縫隙亦無妨；全數碎片放上工作台後，即可隨時點擊「完成呈獻」。</p><p><b>【鎏金箔酬謝】</b>全數放上工作台後，若單片重調在 2 次以內且微調時間不超過 12 秒便從容停手，可獲「從容落子」最高 15 片鎏金箔；若反覆細調追求零縫隙，仍可獲得 10 片工坊基礎酬謝。</p><p><b>【三館巡禮禮】</b>於玉器、瓷器、銅器三座開放展館各完成 1 件修復，即可額外解鎖紀念底座。</p></div></details>
+      <details><summary>二、設計理念：為自己留一道呼吸的縫</summary><div><p>靈感源自傳統「金繼（Kintsugi）」工藝——不掩飾器物的裂痕，而是以溫潤金漆接納歲月的痕跡。在習慣追求 100 分的日常裡，我們常在最後 1% 的微調中耗盡心力。這座工坊沒有標準答案，邀請你在「看得出來是它」的時刻練習停手，體會恰到好處的從容與留白。</p></div></details>
+      <details><summary>三、靈獸陪伴與多寶格說明</summary><div><p><b>【靈獸閣】</b>小白虎與小青龍會在修復時陪伴在側；當你對同一片碎片反覆微調時，靈獸會適時出聲提醒。累積 30 片鎏金箔可喚醒另一位夥伴同行。</p><p><b>【多寶格與更衣室】</b>消耗鎏金箔可於多寶格開啟頭飾、手持與底座珍品；重複獲得自動轉為 5 片鎏金箔。入手後可在更衣室自由拖曳混搭，打造專屬造型。</p></div></details>
+      <details><summary>四、重溫前測與進度管理</summary><div><p>想再次體驗宮門開啟動畫與三題情境前測，或清空目前的修復紀錄重新開始，可點擊下方功能執行：</p><div class="guide-actions"><button id="repeatPretestButton" class="secondary-button" type="button">重溫情境前測</button><button id="resetProgressButton" class="secondary-button" type="button">重置修復進度</button></div></div></details>
+    </div></div>
+  </dialog>
+
+  <script src="./app.js?v=20261217-1" defer></script>
 </body>
 </html>
