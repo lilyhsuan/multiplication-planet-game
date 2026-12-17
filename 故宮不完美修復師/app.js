@@ -193,7 +193,7 @@ const app = {
   activeGallery: "jade", wardrobeSeason: "permanent", gachaSeason: "permanent",
   gachaPet: null, gachaSlot: "head",
   selectedAccessory: "head-01", previewAccessory: null, previewLayouts: {},
-  cosmeticPromise: null, petArt: {}, accessoryArt: new Map(), gachaBoxArt: "", gachaBusy: false, resultView: null
+  petPromise: null, cosmeticPromise: null, petArt: {}, accessoryArt: new Map(), gachaBoxArt: "", gachaBusy: false, resultView: null
 };
 
 function loadStore() {
@@ -209,6 +209,7 @@ function saveStore() {
 }
 function showScreen(name) {
   app.screen = name;
+  document.querySelector(".topbar")?.classList.toggle("lobby-active", name === "hall");
   for (const screen of screens) {
     const active = screen.id === `${name}Screen`;
     screen.hidden = !active;
@@ -259,14 +260,19 @@ function processAccessoryCell(image, cell) {
   ctx.putImageData(frame, 0, 0);
   return trimTransparentCanvas(canvas, 5).toDataURL("image/png");
 }
+async function loadPetAssets() {
+  if (app.petPromise) return app.petPromise;
+  app.petPromise = Promise.all(Object.entries(PETS).map(async ([id, pet]) => {
+    const image = await loadImage(encodeURI(pet.image)), canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth; canvas.height = image.naturalHeight; canvas.getContext("2d").drawImage(image, 0, 0);
+    app.petArt[id] = trimTransparentCanvas(canvas, 8).toDataURL("image/png");
+  })).catch(error => { app.petPromise = null; throw error; });
+  return app.petPromise;
+}
 async function loadCosmeticAssets() {
   if (app.cosmeticPromise) return app.cosmeticPromise;
   app.cosmeticPromise = (async () => {
-    for (const [id, pet] of Object.entries(PETS)) {
-      const image = await loadImage(encodeURI(pet.image)), canvas = document.createElement("canvas");
-      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight; canvas.getContext("2d").drawImage(image, 0, 0);
-      app.petArt[id] = trimTransparentCanvas(canvas, 8).toDataURL("image/png");
-    }
+    await loadPetAssets();
     app.gachaBoxArt = encodeURI("./assets/gacha_box.png");
     const sheets = await Promise.all([1, 3, 4].map(grid => loadImage(encodeURI(`./assets/acc_grid_${grid}.png`))));
     const sheetIndex = { 1: 0, 3: 1, 4: 2 };
@@ -313,22 +319,24 @@ function renderPetAvatar(host, petId = app.store.activePet, preview = null) {
   const name = byId("companionName"); if (name && host.id === "companionAvatar") name.textContent = `${PETS[petId].name}・修補小幫手`;
 }
 function openInitialPetChoice() {
-  void loadCosmeticAssets().then(() => {
-    const host = byId("petChoiceCards"); host.replaceChildren();
-    for (const [id, pet] of Object.entries(PETS)) {
-      const card = document.createElement("article"); card.className = "pet-choice-card";
-      const stage = document.createElement("div"); stage.className = "pet-preview-stage"; stage.append(createPetDoll(id));
-      const title = document.createElement("h3"); title.textContent = pet.name;
-      const description = document.createElement("p"); description.textContent = pet.description;
-      const button = document.createElement("button"); button.className = "primary-button"; button.type = "button"; button.textContent = "免費領養同行";
-      button.addEventListener("click", () => {
-        app.store.activePet = id; app.store.unlockedPets = [id];
-        byId("petChoiceModal").close(); showScreen("hall"); renderHall();
-      });
-      card.append(stage, title, description, button); host.append(card);
-    }
-    const dialog = byId("petChoiceModal"); if (!dialog.open) dialog.showModal();
-  });
+  const host = byId("petChoiceCards"), dialog = byId("petChoiceModal");
+  host.replaceChildren();
+  for (const [id, pet] of Object.entries(PETS)) {
+    const card = document.createElement("article"); card.className = "pet-choice-card";
+    const stage = document.createElement("div"); stage.className = "pet-preview-stage"; stage.dataset.petStage = id; stage.append(createPetDoll(id));
+    const title = document.createElement("h3"); title.textContent = pet.name;
+    const description = document.createElement("p"); description.textContent = pet.description;
+    const button = document.createElement("button"); button.className = "primary-button"; button.type = "button"; button.textContent = "免費領養同行";
+    button.addEventListener("click", () => {
+      app.store.activePet = id; app.store.unlockedPets = [id];
+      dialog.close(); showScreen("hall"); renderHall();
+    });
+    card.append(stage, title, description, button); host.append(card);
+  }
+  if (!dialog.open) dialog.showModal();
+  void loadPetAssets().then(() => {
+    if (dialog.open) host.querySelectorAll("[data-pet-stage]").forEach(stage => stage.replaceChildren(createPetDoll(stage.dataset.petStage)));
+  }).catch(error => console.warn("靈獸圖載入失敗，將使用原始圖檔顯示。", error));
 }
 function makeDialogButtonsWork() {
   document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => byId(button.dataset.close).close()));
@@ -492,26 +500,29 @@ function openSpiritPavilion() {
 }
 
 function renderGacha() {
-  const host = byId("gachaContent"), activePet = app.gachaPet || app.store.activePet || app.store.unlockedPets[0] || "tiger";
+  const host = byId("gachaContent"), activePet = app.store.activePet || app.store.unlockedPets[0] || "tiger";
   const featured = ACCESSORY_ITEMS.filter(item => item.season === (app.gachaSeason === "permanent" ? undefined : app.gachaSeason)).slice(0, 5);
   if (featured.length < 4) featured.push(...ACCESSORY_ITEMS.filter(item => !item.season && !item.milestone && !featured.includes(item)).slice(0, 4 - featured.length));
+  const slots = ACCESSORY_SLOTS.map(slot => ({
+    ...slot,
+    complete: !ACCESSORY_ITEMS.some(item => item.slot === slot.id && !item.season && !item.milestone && !app.store.ownedItems.includes(item.id))
+  }));
+  const selectedSlot = slots.find(slot => slot.id === app.gachaSlot) || slots[0];
   host.innerHTML = `<div class="season-tabs" role="tablist" aria-label="多寶格櫥窗">${ACCESSORY_SEASONS.map(season => `<button type="button" class="season-tab${app.gachaSeason === season.id ? " active" : ""}" data-gacha-season="${season.id}">${season.name}</button>`).join("")}</div>
     <p id="gachaBalance" class="gacha-balance foil-balance">鎏金箔 ${app.store.coins}</p>
-    ${app.gachaSeason === "permanent" ? `<div class="rarity-rates">${GACHA_RATES.map(row => `<span><b>${row.id}</b> ${row.name} ${row.rate}%</span>`).join("")}</div>` : ""}
     <section class="featured-window"><h3>本期精選賞寶</h3><div class="featured-items">${featured.map(item => `<div class="featured-item"><img src="${app.accessoryArt.get(item.id) || ""}" alt=""><span>${item.name}</span>${!item.season && app.gachaSeason !== "permanent" ? "<small>常駐珍藏</small>" : ""}</div>`).join("")}</div></section>
-    ${app.gachaSeason === "permanent" ? `<div class="gacha-targets"><div><b>指定靈獸</b>${Object.entries(PETS).map(([id, pet]) => `<button type="button" class="pet-switch-tab${activePet === id ? " active" : ""}" data-pet-target="${id}">${pet.name}</button>`).join("")}</div><div><b>御製欽點部位</b>${ACCESSORY_SLOTS.map(slot => `<button type="button" class="slot-target${app.gachaSlot === slot.id ? " active" : ""}" data-slot-target="${slot.id}" aria-label="${slot.name}">${slot.id === "head" ? "冠" : slot.id === "hand" ? "持" : "座"}</button>`).join("")}</div></div>
-      <div class="gacha-options"><article><span class="gacha-mark">隨</span><div><h3>隨緣開匣</h3><p>常駐全池隨機一件</p></div><button class="primary-button" type="button" data-pull="random">10 鎏金箔</button></article><article><span class="gacha-mark">製</span><div><h3>御製欽點</h3><p>${PETS[activePet].name}・${ACCESSORY_SLOTS.find(slot => slot.id === app.gachaSlot)?.name || "頭飾帽冠"}</p></div><button class="primary-button" type="button" data-pull="slot">25 鎏金箔</button></article></div>`
+    ${app.gachaSeason === "permanent" ? `<p class="gacha-shared-note">所有飾品皆為雙靈獸共用</p><div class="gacha-targets"><b>御製欽點部位</b><div class="slot-targets">${slots.map(slot => `<button type="button" class="slot-target${app.gachaSlot === slot.id ? " active" : ""}" data-slot-target="${slot.id}" aria-label="${slot.name}${slot.complete ? "，已集齊" : ""}" title="${slot.name}" ${slot.complete ? "disabled" : ""}><span>${slot.id === "head" ? "冠" : slot.id === "hand" ? "持" : "座"}</span><small>${slot.complete ? "已集齊" : slot.name}</small></button>`).join("")}</div></div>
+      <div class="gacha-options"><article><span class="gacha-mark">隨</span><div><h3>隨緣開匣</h3><p>常駐全池隨機一件</p></div><button class="primary-button" type="button" data-pull="random">10 鎏金箔</button></article><article><span class="gacha-mark">製</span><div><h3>御製欽點</h3><p>指定${selectedSlot.name}・必出未擁有</p></div><button class="primary-button" type="button" data-pull="slot" ${selectedSlot.complete ? "disabled" : ""}>20 鎏金箔</button></article></div>`
       : `<div class="season-chest"><div class="season-chest-seal">${app.gachaSeason === "christmas" ? "雪" : "春"}</div><div><h3>${app.gachaSeason === "christmas" ? "紫禁雪夜・聖誕特展匣" : "宮燈迎春・新春特展匣"}</h3><p>15 鎏金箔抽取一件尚未收集的限定配件。每款只會抽出一次。</p></div><button id="seasonPullButton" class="primary-button" type="button">特展尋珍・15 鎏金箔</button></div><div class="season-preview-grid">${ACCESSORY_ITEMS.filter(item => item.season === app.gachaSeason).map(item => `<div class="season-preview-card"><img src="${app.accessoryArt.get(item.id) || ""}" alt=""><span>${item.name}</span>${app.store.ownedItems.includes(item.id) ? "<b>已獲得</b>" : ""}</div>`).join("")}</div>`}
     <p id="gachaResult" class="gacha-result" aria-live="polite"></p>`;
   host.querySelectorAll("[data-gacha-season]").forEach(button => button.addEventListener("click", () => { app.gachaSeason = button.dataset.gachaSeason; renderGacha(); }));
-  host.querySelectorAll("[data-pet-target]").forEach(button => button.addEventListener("click", () => { app.gachaPet = button.dataset.petTarget; renderGacha(); }));
   host.querySelectorAll("[data-slot-target]").forEach(button => button.addEventListener("click", () => { app.gachaSlot = button.dataset.slotTarget; renderGacha(); }));
   host.querySelectorAll("[data-pull]").forEach(button => button.addEventListener("click", () => {
-    drawPermanentItem(button.dataset.pull, app.gachaPet || activePet, app.gachaSlot);
+    drawPermanentItem(button.dataset.pull, activePet, app.gachaSlot);
   }));
   const seasonal = byId("seasonPullButton"); if (seasonal) seasonal.addEventListener("click", drawSeasonalItem);
 }
-function openGacha() { app.gachaPet = app.store.activePet; void loadCosmeticAssets().then(() => { renderGacha(); byId("gachaModal").showModal(); }); }
+function openGacha() { void loadCosmeticAssets().then(() => { renderGacha(); byId("gachaModal").showModal(); }); }
 function rollRarity() {
   let roll = Math.random() * 100;
   for (const row of GACHA_RATES) { roll -= row.rate; if (roll < 0) return row.id; }
@@ -531,7 +542,7 @@ function animateGacha(item, petId, cost, allowDuplicate = true) {
     const duplicate = app.store.ownedItems.includes(item.id);
     let note;
     if (duplicate && allowDuplicate) { app.store.coins += 5; note = "重複珍品已化作 5 片鎏金箔，收入錦匣。"; }
-    else { grantAccessory(item.id); note = `${PETS[petId].name}可以在更衣室試穿。`; }
+    else { grantAccessory(item.id); note = "已收入雙靈獸共用圖鑑，可在更衣室為任一夥伴試穿。"; }
     updateFoilBalance(); app.gachaBusy = false;
     document.querySelectorAll("[data-pull], #seasonPullButton").forEach(button => { button.disabled = false; });
     const rarity = item.season ? "特展" : `${item.rarity}・${GACHA_RATES.find(row => row.id === item.rarity)?.name || "雅玩"}`;
@@ -543,13 +554,22 @@ function animateGacha(item, petId, cost, allowDuplicate = true) {
   }, 1200);
 }
 function drawPermanentItem(mode, petId, slotId) {
-  const cost = mode === "random" ? 10 : 25;
+  const cost = mode === "random" ? 10 : 20;
   if (app.store.coins < cost) { byId("gachaResult").textContent = `鎏金箔不足；目前有 ${app.store.coins} 片，修復藏品可獲得更多。`; return; }
   const slot = ACCESSORY_SLOTS.find(item => item.id === slotId);
-  let pool = ACCESSORY_ITEMS.filter(item => !item.season && !item.milestone && (!slot || mode !== "slot" || item.slot === slot.id));
-  const rarity = rollRarity(), byRarity = pool.filter(item => item.rarity === rarity);
-  if (!byRarity.length) pool = pool.filter(item => item.rarity === "A"); else pool = byRarity;
-  const item = pool[Math.floor(Math.random() * pool.length)]; animateGacha(item, petId, cost);
+  let pool = ACCESSORY_ITEMS.filter(item => !item.season && !item.milestone && (mode !== "slot" || (item.slot === slot?.id && !app.store.ownedItems.includes(item.id))));
+  if (!pool.length) { renderGacha(); byId("gachaResult").textContent = "這個部位的常駐珍品已全部集齊。"; return; }
+  if (mode === "slot") {
+    const eligibleRates = GACHA_RATES.filter(row => pool.some(item => item.rarity === row.id));
+    const totalRate = eligibleRates.reduce((sum, row) => sum + row.rate, 0);
+    let roll = Math.random() * totalRate, rarity = eligibleRates[eligibleRates.length - 1]?.id || "A";
+    for (const row of eligibleRates) { roll -= row.rate; if (roll < 0) { rarity = row.id; break; } }
+    pool = pool.filter(item => item.rarity === rarity);
+  } else {
+    const rarity = rollRarity(), byRarity = pool.filter(item => item.rarity === rarity);
+    pool = byRarity.length ? byRarity : pool.filter(item => item.rarity === "A");
+  }
+  const item = pool[Math.floor(Math.random() * pool.length)]; animateGacha(item, petId, cost, mode !== "slot");
 }
 function drawSeasonalItem() {
   const petId = app.store.activePet || "tiger", pool = ACCESSORY_ITEMS.filter(item => item.season === app.gachaSeason && !app.store.ownedItems.includes(item.id));
@@ -849,12 +869,17 @@ function makeVoronoiCells(imageCanvas, count) {
     const context = pieceCanvas.getContext("2d"); context.save(); context.beginPath();
     polygon.forEach((point, k) => k ? context.lineTo(point.x - bounds.x, point.y - bounds.y) : context.moveTo(point.x - bounds.x, point.y - bounds.y));
     context.closePath(); context.clip(); context.drawImage(imageCanvas, -bounds.x, -bounds.y); context.restore();
+    const glowCanvas = document.createElement("canvas"); glowCanvas.width = pieceCanvas.width; glowCanvas.height = pieceCanvas.height;
+    const glowContext = glowCanvas.getContext("2d"); glowContext.beginPath();
+    polygon.forEach((point, k) => k ? glowContext.lineTo(point.x - bounds.x, point.y - bounds.y) : glowContext.moveTo(point.x - bounds.x, point.y - bounds.y));
+    glowContext.closePath(); glowContext.strokeStyle = "#80500b"; glowContext.lineWidth = 12; glowContext.lineJoin = "round"; glowContext.stroke();
+    glowContext.globalCompositeOperation = "destination-in"; glowContext.drawImage(pieceCanvas, 0, 0);
     const seamCanvas = document.createElement("canvas"); seamCanvas.width = pieceCanvas.width; seamCanvas.height = pieceCanvas.height;
     const seamContext = seamCanvas.getContext("2d"); seamContext.beginPath();
     polygon.forEach((point, k) => k ? seamContext.lineTo(point.x - bounds.x, point.y - bounds.y) : seamContext.moveTo(point.x - bounds.x, point.y - bounds.y));
-    seamContext.closePath(); seamContext.strokeStyle = "#E5C170"; seamContext.lineWidth = 5; seamContext.lineJoin = "round"; seamContext.stroke();
+    seamContext.closePath(); seamContext.strokeStyle = "#FFE487"; seamContext.lineWidth = 5; seamContext.lineJoin = "round"; seamContext.stroke();
     seamContext.globalCompositeOperation = "destination-in"; seamContext.drawImage(pieceCanvas, 0, 0);
-    return { index, seed, polygon, bounds, canvas: pieceCanvas, seamCanvas, placed: false, traySlot: null, x: null, y: null };
+    return { index, seed, polygon, bounds, canvas: pieceCanvas, seamCanvas, glowCanvas, placed: false, traySlot: null, x: null, y: null };
   });
   return cells;
 }
@@ -1117,7 +1142,7 @@ function finishWorkbench() {
   const offsets = app.game.cells.map(cell => ({ x: cell.x - cell.targetX, y: cell.y - cell.targetY }));
   const driftX = offsets.reduce((sum, offset) => sum + offset.x, 0) / offsets.length;
   const driftY = offsets.reduce((sum, offset) => sum + offset.y, 0) / offsets.length;
-  const hasGaps = offsets.some(offset => Math.hypot(offset.x - driftX, offset.y - driftY) > Math.min(app.canvasSize.width, app.canvasSize.height) * .018);
+  const hasGaps = offsets.some(offset => Math.hypot(offset.x - driftX, offset.y - driftY) > Math.max(2, Math.min(app.canvasSize.width, app.canvasSize.height) * .006));
   const calm = maxRepositions <= 2 && longestDrag <= 15 && adjustSeconds <= 12;
   const seal = calm ? "恰到好處" : "匠心獨運";
   let behavior = hasGaps ? "B4" : (maxRepositions >= 3 || longestDrag > 15 || adjustSeconds > 15 ? "B3" : (maxRepositions > 0 || adjustSeconds > 2 ? "B2" : "B1"));
@@ -1166,18 +1191,17 @@ function renderResult(entry) {
   byId("resultPoem").textContent = artifact.poem;
   byId("resultActionReview").textContent = GAME_DATA.nodes.B[entry.behavior];
   byId("resultDirectionReview").textContent = GAME_DATA.nodes.A[entry.direction] || GAME_DATA.nodes.A.A0;
-  byId("foilReward").textContent = `獲得 ${entry.foilEarned} 片鎏金箔${entry.milestones.length ? `　✦　里程碑贈禮：${entry.milestones.join("、")}` : ""}`;
   byId("resultFact").textContent = artifact.fact;
   byId("placementTime").textContent = `落子期 ${Math.round(entry.placementSeconds || 0)}s`;
   byId("adjustmentTime").textContent = `微調期 ${Math.round(entry.adjustmentSeconds || 0)}s`;
   const totalTime = Math.max(1, (entry.placementSeconds || 0) + (entry.adjustmentSeconds || 0));
   byId("placementSegment").style.width = `${(entry.placementSeconds || 0) / totalTime * 100}%`;
   byId("adjustmentSegment").style.width = `${(entry.adjustmentSeconds || 0) / totalTime * 100}%`;
-  byId("metricRepositions").textContent = `單片最多重調：${entry.maxRepositions || 0} 次`;
-  byId("metricLongestDrag").textContent = `單片最久猶豫：${(entry.longestDragSeconds || 0).toFixed(1)} 秒`;
+  byId("metricRepositions").textContent = `${entry.maxRepositions || 0} 次`;
+  byId("metricLongestDrag").textContent = `${(entry.longestDragSeconds || 0).toFixed(1)} 秒`;
   byId("sealTitle").textContent = entry.seal || (entry.foilEarned === 15 ? "恰到好處" : "匠心獨運");
-  byId("sealBadge").textContent = byId("sealTitle").textContent;
-  byId("foilReward").textContent = `+${entry.foilEarned} 鎏金箔${entry.milestones.length ? `　✦　${entry.milestones.join("、")}` : ""}`;
+  byId("foilAmount").textContent = `+${entry.foilEarned} 鎏金箔`;
+  byId("foilMilestones").textContent = entry.milestones.length ? `✦ ${entry.milestones.join("、")}` : "";
   byId("nextArtifactButton").textContent = "前往下一件 ›";
   byId("resultCanvas").closest(".result-art-wrap").classList.toggle("has-gaps", Boolean(entry.hasGaps));
   drawResultArtwork(artifact, entry);
@@ -1188,7 +1212,7 @@ function drawResultArtwork(artifact, entry) {
   const asset = app.assetCache.get(artifact.id); if (!asset) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1); targetCanvas.width = Math.round(rect.width * dpr); targetCanvas.height = Math.round(rect.height * dpr);
   const ctx = targetCanvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, rect.width, rect.height);
-  ctx.fillStyle = "#e8dfcd"; ctx.fillRect(0, 0, rect.width, rect.height);
+  ctx.fillStyle = "#a99a7d"; ctx.fillRect(0, 0, rect.width, rect.height);
   const layout = entry.layout || { pieceScale: app.game?.pieceScale || 1, placements: [] };
   const pieces = (layout.placements || []).map(placement => {
     const cell = asset.cells[placement.index];
@@ -1212,9 +1236,20 @@ function drawResultArtwork(artifact, entry) {
   for (const piece of pieces) {
     const { cell } = piece, scale = layout.pieceScale * fit, w = cell.canvas.width * scale, h = cell.canvas.height * scale;
     const x = originX + piece.x * fit - w / 2, y = originY + piece.y * fit - h / 2;
-    ctx.save(); ctx.shadowColor = "#b0853b70"; ctx.shadowBlur = 3; ctx.drawImage(cell.canvas, x, y, w, h);
-    ctx.shadowBlur = 4; ctx.drawImage(cell.seamCanvas, x, y, w, h); ctx.restore();
+    drawKintsugiPiece(ctx, cell, x, y, w, h, Boolean(entry.hasGaps));
   }
+}
+function drawKintsugiPiece(ctx, cell, x, y, width, height, glowing) {
+  ctx.save();
+  ctx.shadowColor = glowing ? "#4e310c" : "#43351f66"; ctx.shadowBlur = glowing ? 5 : 2;
+  ctx.drawImage(cell.canvas, x, y, width, height);
+  if (glowing && cell.glowCanvas) {
+    ctx.globalAlpha = .95; ctx.shadowColor = "#a86c0d"; ctx.shadowBlur = 13;
+    ctx.drawImage(cell.glowCanvas, x, y, width, height);
+    ctx.globalAlpha = 1; ctx.shadowColor = "#ffd84c"; ctx.shadowBlur = 7;
+  } else ctx.shadowColor = "#9d7738";
+  ctx.drawImage(cell.seamCanvas, x, y, width, height);
+  ctx.restore();
 }
 
 function showJourney() {
@@ -1231,7 +1266,7 @@ function showJourney() {
   for (const entry of entries) {
     const artifact = GAME_DATA.artifacts.find(item => item.id === entry.artifactId);
     const article = document.createElement("article"); article.className = "journey-entry";
-    const thumbnail = document.createElement("button"); thumbnail.className = "journey-thumb-button"; thumbnail.type = "button"; thumbnail.setAttribute("aria-label", `查看${artifact?.name || "作品"}成果卡`);
+    const thumbnail = document.createElement("button"); thumbnail.className = `journey-thumb-button${entry.hasGaps ? " has-gaps" : ""}`; thumbnail.type = "button"; thumbnail.setAttribute("aria-label", `查看${artifact?.name || "作品"}成果卡`);
     const canvas = document.createElement("canvas"); thumbnail.append(canvas);
     const title = document.createElement("h2"); title.textContent = artifact?.name || "典藏修復";
     const seal = document.createElement("span"); seal.className = `journey-stamp${entry.foilEarned === 15 ? " calm" : " craft"}`; seal.textContent = `${entry.seal || (entry.foilEarned === 15 ? "從容落子" : "執著雕琢")} · ${entry.foilEarned || 10}箔`;
@@ -1246,25 +1281,30 @@ function showJourney() {
 function drawHistoryThumbnail(canvas, artifact, entry) {
   const rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height) { requestAnimationFrame(() => drawHistoryThumbnail(canvas, artifact, entry)); return; }
   const dpr = Math.min(2, devicePixelRatio || 1); canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
-  const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#e8dfcd"; ctx.fillRect(0, 0, rect.width, rect.height);
+  const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#a99a7d"; ctx.fillRect(0, 0, rect.width, rect.height);
   const asset = app.assetCache.get(artifact.id), layout = entry.layout || { pieceScale: 1, placements: [] };
-  const pieces = (layout.placements || []).map(p => ({ cell: asset.cells[p.index], x: p.x, y: p.y })).filter(p => p.cell);
+  const pieces = (layout.placements || []).map(p => {
+    const cell = asset.cells[p.index]; if (!cell) return null;
+    return { cell, x: p.x, y: p.y, width: cell.canvas.width * layout.pieceScale, height: cell.canvas.height * layout.pieceScale };
+  }).filter(Boolean);
   if (!pieces.length) { const s = Math.min(rect.width / asset.width, rect.height / asset.height) * .8; ctx.drawImage(asset.canvas, (rect.width - asset.width * s) / 2, (rect.height - asset.height * s) / 2, asset.width * s, asset.height * s); return; }
-  const xs = pieces.map(p => p.x), ys = pieces.map(p => p.y), minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  const fit = Math.min((rect.width - 20) / (maxX - minX || 1), (rect.height - 20) / (maxY - minY || 1));
-  pieces.forEach(p => { const w = p.cell.canvas.width * layout.pieceScale * fit, h = p.cell.canvas.height * layout.pieceScale * fit; const x = rect.width / 2 + (p.x - (minX + maxX) / 2) * fit - w / 2, y = rect.height / 2 + (p.y - (minY + maxY) / 2) * fit - h / 2; ctx.save(); ctx.shadowColor = entry.hasGaps ? "#d6a83c" : "transparent"; ctx.shadowBlur = entry.hasGaps ? 7 : 0; ctx.drawImage(p.cell.canvas, x, y, w, h); ctx.drawImage(p.cell.seamCanvas, x, y, w, h); ctx.restore(); });
+  const bounds = pieces.reduce((box, p) => ({ minX: Math.min(box.minX, p.x - p.width / 2), minY: Math.min(box.minY, p.y - p.height / 2), maxX: Math.max(box.maxX, p.x + p.width / 2), maxY: Math.max(box.maxY, p.y + p.height / 2) }), { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
+  const fit = Math.min((rect.width - 20) / Math.max(1, bounds.maxX - bounds.minX), (rect.height - 20) / Math.max(1, bounds.maxY - bounds.minY));
+  const originX = (rect.width - (bounds.maxX - bounds.minX) * fit) / 2 - bounds.minX * fit, originY = (rect.height - (bounds.maxY - bounds.minY) * fit) / 2 - bounds.minY * fit;
+  pieces.forEach(p => { const w = p.width * fit, h = p.height * fit, x = originX + p.x * fit - w / 2, y = originY + p.y * fit - h / 2; drawKintsugiPiece(ctx, p.cell, x, y, w, h, Boolean(entry.hasGaps)); });
 }
 function drawJourneyCharts(entries) {
   const NS = "http://www.w3.org/2000/svg", line = byId("journeyLineChart"), donut = byId("journeyDonutChart");
   line.replaceChildren(); donut.replaceChildren();
   const ordered = entries.slice(-8), max = Math.max(1, ...ordered.map(entry => entry.adjustmentSeconds || 0));
   [0, 1, 2].forEach(i => { const y = 24 + i * 46, grid = document.createElementNS(NS, "line"); grid.setAttribute("x1", "28"); grid.setAttribute("x2", "348"); grid.setAttribute("y1", y); grid.setAttribute("y2", y); grid.setAttribute("stroke", "#c4b58e55"); line.append(grid); });
-  const points = ordered.map((entry, i) => ({ x: ordered.length < 2 ? 180 : 30 + i * 318 / (ordered.length - 1), y: 116 - (entry.adjustmentSeconds || 0) / max * 85, entry }));
+  const points = ordered.map((entry, i) => ({ x: ordered.length < 2 ? 180 : 30 + i * 300 / (ordered.length - 1), y: 116 - (entry.adjustmentSeconds || 0) / max * 85, entry }));
   if (points.length) { const curve = document.createElementNS(NS, "polyline"); curve.setAttribute("points", points.map(p => `${p.x},${p.y}`).join(" ")); curve.setAttribute("fill", "none"); curve.setAttribute("stroke", "#d6b55f"); curve.setAttribute("stroke-width", "3"); curve.setAttribute("stroke-linecap", "round"); curve.setAttribute("stroke-linejoin", "round"); curve.style.filter = "drop-shadow(0 0 4px #eacb73)"; line.append(curve); }
   points.forEach((point, i) => {
     const artifact = GAME_DATA.artifacts.find(item => item.id === point.entry.artifactId);
     const dot = document.createElementNS(NS, "circle"); dot.setAttribute("cx", point.x); dot.setAttribute("cy", point.y); dot.setAttribute("r", "4"); dot.setAttribute("fill", "#f1d98c");
     const title = document.createElementNS(NS, "title"); title.textContent = `${artifact?.name || `第${i + 1}件`}：${Math.round(point.entry.adjustmentSeconds || 0)} 秒`; dot.append(title); line.append(dot);
+    const value = document.createElementNS(NS, "text"); value.setAttribute("x", point.x); value.setAttribute("y", Math.max(15, point.y - 9)); value.setAttribute("text-anchor", "middle"); value.setAttribute("class", "chart-value-label"); value.textContent = `${Math.round(point.entry.adjustmentSeconds || 0)}s`; line.append(value);
     const label = document.createElementNS(NS, "text"); label.setAttribute("x", point.x); label.setAttribute("y", "142"); label.setAttribute("text-anchor", "middle"); label.setAttribute("class", "chart-item-label");
     label.textContent = (artifact?.name || `${i + 1}`).replace(/^.{0,5}\s/, "").slice(0, 4); line.append(label);
   });
@@ -1272,7 +1312,11 @@ function drawJourneyCharts(entries) {
   const track = document.createElementNS(NS, "circle"); track.setAttribute("cx", "90"); track.setAttribute("cy", "90"); track.setAttribute("r", "58"); track.setAttribute("fill", "none"); track.setAttribute("stroke", total ? "#637967" : "#c9b998"); track.setAttribute("stroke-width", "18"); donut.append(track);
   if (total) { const arc = document.createElementNS(NS, "circle"); arc.setAttribute("cx", "90"); arc.setAttribute("cy", "90"); arc.setAttribute("r", "58"); arc.setAttribute("fill", "none"); arc.setAttribute("stroke", "#d7ad57"); arc.setAttribute("stroke-width", "18"); arc.setAttribute("stroke-dasharray", `${circumference * calm / total} ${circumference}`); arc.setAttribute("transform", "rotate(-90 90 90)"); donut.append(arc); }
   const label = document.createElementNS(NS, "text"); label.setAttribute("x", "90"); label.setAttribute("y", "86"); label.setAttribute("text-anchor", "middle"); label.setAttribute("class", "donut-count"); label.textContent = `共 ${total} 件`; donut.append(label);
-  const legend = document.createElementNS(NS, "text"); legend.setAttribute("x", "90"); legend.setAttribute("y", "108"); legend.setAttribute("text-anchor", "middle"); legend.setAttribute("class", "donut-legend"); legend.textContent = `${calm} 從容・${other} 匠心`; donut.append(legend);
+  const subtitle = document.createElementNS(NS, "text"); subtitle.setAttribute("x", "90"); subtitle.setAttribute("y", "108"); subtitle.setAttribute("text-anchor", "middle"); subtitle.setAttribute("class", "donut-subtitle"); subtitle.textContent = "藏品"; donut.append(subtitle);
+  const legend = byId("journeyDonutLegend"); legend.replaceChildren();
+  [["gold", `鎏金：從容落子 ${calm} 件`], ["celadon", `青瓷綠：執著雕琢 ${other} 件`]].forEach(([color, text]) => {
+    const row = document.createElement("span"), swatch = document.createElement("i"); row.className = "donut-legend-row"; swatch.className = `donut-swatch ${color}`; row.append(swatch, document.createTextNode(text)); legend.append(row);
+  });
 }
 function useOptionalKenneyAssets() {
   const frame = new Image();
@@ -1294,7 +1338,7 @@ function bindEvents() {
   byId("enterHallButton").addEventListener("click", () => finishPretest(false));
   byId("continueToHallButton").addEventListener("click", openInitialPetChoice);
   byId("guideButton").addEventListener("click", () => byId("guideModal").showModal());
-  byId("gachaGuideButton").addEventListener("click", () => showMessage("造辦處分級機率：御珍 SSR 5%／巧工 SR 20%／雅玩 S 35%／尚用 A 40%。\n常駐重複配件退還 5 片鎏金箔；聖誕與新春特展不重複抽取。\n兩位靈獸共用同一套配件圖鑑，每隻可分別穿戴與調整。", "多寶格賞玩說明"));
+  byId("gachaGuideButton").addEventListener("click", () => showMessage("造辦處分級機率：御珍 SSR 5%／巧工 SR 20%／雅玩 S 35%／尚用 A 40%。\n隨緣開匣 10 箔：常駐全池隨機，重複退還 5 箔。\n御製欽點 20 箔：指定單一部位，必出未擁有珍品；該部位集齊後不可再抽。\n特展尋珍 15 箔：聖誕與新春限定配件不重複抽取。\n所有飾品皆由雙靈獸共用。", "多寶格賞玩說明"));
   byId("repeatPretestButton").addEventListener("click", () => { byId("guideModal").close(); app.direction = "A0"; buildPretest(); updatePretestButton(); beginJourney(); });
   byId("resetProgressButton").addEventListener("click", () => {
     app.store = loadStore(); app.direction = "A0"; app.activeGallery = "jade"; app.wardrobePet = null; app.pendingResult = null; app.current = null; app.game = null; app.tutorialSeen = false;
