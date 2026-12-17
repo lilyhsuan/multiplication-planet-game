@@ -185,6 +185,15 @@ const ACCESSORY_GET_TEXT = {
 const byId = id => document.getElementById(id);
 const screens = [...document.querySelectorAll(".screen")];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const SOUND_PREF_KEY = "palaceRestorationSoundMuted";
+const AUDIO_FILES = {
+  bgm: "./assets/audio/bgm_studio.mp3",
+  door: "./assets/audio/sfx_door.mp3",
+  paper: "./assets/audio/sfx_ui_paper.mp3",
+  place: "./assets/audio/sfx_place.mp3",
+  stamp: "./assets/audio/sfx_stamp.mp3"
+};
+const sound = { muted: false, started: false, bgm: null, effects: {}, targetVolume: .27, fadeToken: 0 };
 
 const app = {
   screen: "home", direction: "A0", current: null, assetCache: new Map(),
@@ -209,6 +218,7 @@ function saveStore() {
 }
 function showScreen(name) {
   app.screen = name;
+  setBackgroundMusicVolume(name === "workbench" ? .14 : .27);
   document.querySelector(".topbar")?.classList.toggle("lobby-active", name === "hall");
   for (const screen of screens) {
     const active = screen.id === `${name}Screen`;
@@ -224,7 +234,66 @@ function showMessage(content, title = "宮中小箋") {
     const p = document.createElement("p"); p.textContent = line; body.append(p);
   }
   byId("messageTitle").textContent = title;
-  const dialog = byId("messageModal"); if (!dialog.open) dialog.showModal();
+  openModal(byId("messageModal"));
+}
+
+function initAudio() {
+  try { sound.muted = localStorage.getItem(SOUND_PREF_KEY) === "1"; } catch (_) { sound.muted = false; }
+  sound.bgm = new Audio(encodeURI(AUDIO_FILES.bgm));
+  sound.bgm.loop = true; sound.bgm.preload = "auto"; sound.bgm.volume = 0; sound.bgm.muted = sound.muted;
+  for (const name of ["door", "paper", "place", "stamp"]) {
+    const effect = new Audio(encodeURI(AUDIO_FILES[name]));
+    effect.preload = "auto"; effect.volume = name === "place" ? .55 : .7; effect.muted = sound.muted;
+    sound.effects[name] = effect;
+  }
+  updateSoundButton();
+}
+function updateSoundButton() {
+  const button = byId("soundToggle"); if (!button) return;
+  button.classList.toggle("muted", sound.muted);
+  button.setAttribute("aria-pressed", String(!sound.muted));
+  const label = sound.muted ? "開啟音效" : "關閉音效";
+  button.setAttribute("aria-label", label); button.title = label;
+}
+function toggleSound() {
+  sound.muted = !sound.muted;
+  try { localStorage.setItem(SOUND_PREF_KEY, sound.muted ? "1" : "0"); } catch (_) { /* Keep the current page preference if storage is unavailable. */ }
+  if (sound.bgm) sound.bgm.muted = sound.muted;
+  Object.values(sound.effects).forEach(effect => { effect.muted = sound.muted; });
+  updateSoundButton();
+  if (!sound.muted && sound.started) {
+    setBackgroundMusicVolume(sound.targetVolume);
+    if (sound.bgm?.paused) void sound.bgm.play().catch(() => {});
+  }
+}
+function startAudioSession() {
+  if (sound.started) return;
+  sound.started = true;
+  if (!sound.muted && sound.bgm) {
+    sound.bgm.volume = 0; void sound.bgm.play().catch(() => {});
+    setBackgroundMusicVolume(sound.targetVolume);
+  }
+}
+function setBackgroundMusicVolume(target) {
+  sound.targetVolume = target;
+  const bgm = sound.bgm; if (!bgm) return;
+  const token = ++sound.fadeToken, from = bgm.volume, start = performance.now(), duration = 700;
+  if (reducedMotion.matches) { bgm.volume = target; return; }
+  const step = now => {
+    if (token !== sound.fadeToken) return;
+    const progress = Math.min(1, (now - start) / duration);
+    bgm.volume = from + (target - from) * progress;
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function playSfx(name) {
+  const effect = sound.effects[name]; if (!effect || sound.muted) return;
+  try { effect.currentTime = 0; void effect.play().catch(() => {}); } catch (_) { /* Ignore playback interruptions from rapid input. */ }
+}
+function openModal(dialog) {
+  if (!dialog || dialog.open) return;
+  playSfx("paper"); dialog.showModal();
 }
 
 function loadImage(src) {
@@ -282,9 +351,17 @@ async function loadCosmeticAssets() {
 }
 function accessoryLayout(petId, item) {
   const saved = app.store.outfitLayouts[petId]?.[item.id]; if (saved) return saved;
+  if (item.slot === "base") {
+    const base = {
+      "base-01": [50, 52, 106], "base-02": [50, 48, 110], "base-03": [50, 55, 102],
+      "base-04": [50, 48, 112], "base-05": [50, 57, 100], "base-06": [50, 56, 102],
+      "base-07": [50, 50, 108], "base-08": [50, 52, 112], "base-09": [50, 56, 115]
+    }[item.id] || [50, 50, 100];
+    return { x: base[0], y: base[1], width: base[2] };
+  }
   const anchors = petId === "dragon"
-    ? { base: [50, 77, 68], head: [51, 22, 32], hand: [65, 57, 24] }
-    : { base: [50, 77, 68], head: [50, 25, 32], hand: [64, 60, 24] };
+    ? { head: [51, 29, 23], hand: [61, 58, 18] }
+    : { head: [50, 29, 23], hand: [62, 59, 18] };
   const values = [...anchors[item.slot]];
   return { x: values[0], y: values[1], width: values[2] };
 }
@@ -309,7 +386,9 @@ function createPetDoll(petId, options = {}) {
     const layer = document.createElement("img"); layer.className = `pet-layer pet-layer-${slot}`; layer.src = imageSrc; layer.alt = ""; layer.draggable = false;
     layer.dataset.item = item.id;
     if (options.interactive) layer.classList.add("draggable-layer", ...(app.selectedAccessory === item.id ? ["selected-layer"] : []));
-    layer.style.left = `${layout.x}%`; layer.style.top = `${layout.y}%`; layer.style.width = `${layout.width}%`; doll.append(layer);
+    layer.style.left = `${layout.x}%`; layer.style.top = `${layout.y}%`; layer.style.width = `${layout.width}%`;
+    if (slot === "base") layer.style.height = `${layout.width}%`;
+    doll.append(layer);
   }
   return doll;
 }
@@ -333,16 +412,17 @@ function openInitialPetChoice() {
     });
     card.append(stage, title, description, button); host.append(card);
   }
-  if (!dialog.open) dialog.showModal();
+  openModal(dialog);
   void loadPetAssets().then(() => {
     if (dialog.open) host.querySelectorAll("[data-pet-stage]").forEach(stage => stage.replaceChildren(createPetDoll(stage.dataset.petStage)));
   }).catch(error => console.warn("靈獸圖載入失敗，將使用原始圖檔顯示。", error));
 }
 function makeDialogButtonsWork() {
   document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => byId(button.dataset.close).close()));
-  document.querySelectorAll("dialog").forEach(dialog => dialog.addEventListener("click", event => {
-    if (event.target === dialog && dialog.id !== "petChoiceModal") dialog.close();
-  }));
+  document.querySelectorAll("dialog").forEach(dialog => {
+    dialog.addEventListener("close", () => playSfx("paper"));
+    dialog.addEventListener("click", event => { if (event.target === dialog && dialog.id !== "petChoiceModal") dialog.close(); });
+  });
   byId("petChoiceModal").addEventListener("cancel", event => event.preventDefault());
 }
 
@@ -495,7 +575,7 @@ function openSpiritPavilion() {
       }
       card.append(stage, title, description, button); host.append(card);
     }
-    const dialog = byId("spiritModal"); if (!dialog.open) dialog.showModal();
+    openModal(byId("spiritModal"));
   });
 }
 
@@ -522,7 +602,7 @@ function renderGacha() {
   }));
   const seasonal = byId("seasonPullButton"); if (seasonal) seasonal.addEventListener("click", drawSeasonalItem);
 }
-function openGacha() { void loadCosmeticAssets().then(() => { renderGacha(); byId("gachaModal").showModal(); }); }
+function openGacha() { void loadCosmeticAssets().then(() => { renderGacha(); openModal(byId("gachaModal")); }); }
 function rollRarity() {
   let roll = Math.random() * 100;
   for (const row of GACHA_RATES) { roll -= row.rate; if (roll < 0) return row.id; }
@@ -549,7 +629,7 @@ function animateGacha(item, petId, cost, allowDuplicate = true) {
     result.innerHTML = `<article class="gacha-prize rarity-${item.rarity || "season"}"><div class="prize-sparkles" aria-hidden="true">✦　✧　✦</div><img src="${app.accessoryArt.get(item.id) || ""}" alt="${item.name}"><p class="eyebrow">${rarity}</p><h3>${duplicate ? "珍品重逢" : "匣啟得珍"}・${item.name}</h3><p>${note}</p><button class="primary-button" id="goWardrobeButton" type="button">立即前往更衣室試穿</button></article>`;
     const go = byId("goWardrobeButton"); go?.addEventListener("click", () => {
       app.store.equipped[petId][item.slot] = item.id; app.wardrobePet = petId; app.wardrobeSeason = item.season || "permanent"; app.selectedAccessory = item.id;
-      byId("gachaModal").close(); renderWardrobe(); byId("wardrobeModal").showModal();
+      byId("gachaModal").close(); renderWardrobe(); openModal(byId("wardrobeModal"));
     });
   }, 1200);
 }
@@ -590,6 +670,8 @@ function renderWardrobe() {
   const layout = wardrobeLayout(petId, current);
   host.innerHTML = `<div class="wardrobe-toolbar"><div class="season-tabs" role="tablist" aria-label="配件櫥窗">${ACCESSORY_SEASONS.map(season => `<button type="button" class="season-tab${app.wardrobeSeason === season.id ? " active" : ""}" data-wardrobe-season="${season.id}">${season.name}</button>`).join("")}</div><div class="wardrobe-pets">${Object.keys(PETS).map(id => `<button class="pet-switch-tab${petId === id ? " active" : ""}" type="button" data-wardrobe-pet="${id}">${PETS[id].name}${id === app.store.activePet ? "・同行中" : ""}</button>`).join("")}</div></div>
     <div class="wardrobe-layout"><section class="wardrobe-preview-panel"><div class="wardrobe-doll-stage" id="wardrobeDoll" aria-label="可拖曳調整配件位置"></div><h3>${pet.name}的衣櫥</h3><p class="wardrobe-selected-name">${current.name}</p><p class="wardrobe-obtain">${owned ? equipped ? "已穿戴中・拖曳配件即可調整位置。" : "點選圖鑑即可穿戴；拖曳可調整位置。" : `${isPreview ? "免費試穿預覽中・" : "可免費點選預覽・"}${obtainText}`}</p><div class="wardrobe-item-actions">${owned ? `<button id="wardrobeRemoveButton" class="secondary-button" type="button">${equipped ? "卸下" : "穿戴"}</button><button id="wardrobeResetLayoutButton" class="secondary-button" type="button">恢復預設</button>` : current.milestone ? `<span class="wardrobe-milestone">${obtainText}</span>` : `<button id="wardrobeFindButton" class="secondary-button" type="button">前往多寶格尋寶</button>`}</div><label class="scale-slider-wrap" for="wardrobeScale">大小微調<input id="wardrobeScale" type="range" min="10" max="85" step="1" value="${Math.round(layout.width)}"><output id="wardrobeScaleOutput">${Math.round(layout.width)}%</output></label><p class="wardrobe-autosave" id="wardrobeAutosave">${owned ? "✓ 已自動換裝" : "拖曳配件可免費預覽位置"}</p></section><section class="accessory-catalog" aria-label="配件圖鑑">${items.map(item => `<button type="button" class="accessory-tile${app.selectedAccessory === item.id ? " selected" : ""}${app.store.ownedItems.includes(item.id) ? " owned" : " locked"}" data-accessory="${item.id}" aria-label="${item.name}${app.store.ownedItems.includes(item.id) ? "，點選穿戴或卸下" : "，點選免費預覽"}"><span class="accessory-thumb"><img src="${app.accessoryArt.get(item.id) || ""}" alt="" loading="lazy"></span><span class="accessory-tile-name">${item.name}</span><span class="accessory-tile-state">${app.store.ownedItems.includes(item.id) ? app.store.equipped[petId]?.[item.slot] === item.id ? "穿戴中" : "已入庫" : "點選預覽"}</span></button>`).join("")}</section></div>`;
+  const scaleControl = byId("wardrobeScale");
+  if (current.slot === "base") { scaleControl.min = "50"; scaleControl.max = "175"; scaleControl.value = String(layout.width); byId("wardrobeScaleOutput").value = `${Math.round(layout.width)}%`; }
   const actions = host.querySelector(".wardrobe-item-actions");
   if (!byId("wardrobeResetLayoutButton")) {
     const reset = document.createElement("button"); reset.id = "wardrobeResetLayoutButton"; reset.type = "button"; reset.className = "secondary-button"; reset.textContent = "恢復預設"; actions.append(reset);
@@ -599,6 +681,7 @@ function renderWardrobe() {
   host.querySelectorAll("[data-wardrobe-pet]").forEach(button => button.addEventListener("click", () => { app.wardrobePet = button.dataset.wardrobePet; app.previewAccessory = null; renderWardrobe(); }));
   host.querySelectorAll("[data-accessory]").forEach(button => button.addEventListener("click", () => {
     const item = ACCESSORY_ITEMS.find(row => row.id === button.dataset.accessory); if (!item) return;
+    playSfx("place");
     app.selectedAccessory = item.id; app.wardrobeSeason = item.season || "permanent";
     if (app.store.ownedItems.includes(item.id)) {
       if (app.store.equipped[petId]?.[item.slot] === item.id) delete app.store.equipped[petId][item.slot]; else app.store.equipped[petId][item.slot] = item.id;
@@ -612,7 +695,7 @@ function renderWardrobe() {
   });
   byId("wardrobeResetLayoutButton")?.addEventListener("click", () => { delete app.store.outfitLayouts[petId][current.id]; delete app.previewLayouts[current.id]; renderWardrobe(); });
   byId("wardrobeFindButton")?.addEventListener("click", () => { byId("wardrobeModal").close(); app.gachaSeason = current.season || "permanent"; openGacha(); });
-  byId("wardrobeScale")?.addEventListener("input", event => { const target = wardrobeLayout(petId, current); target.width = Number(event.target.value); byId("wardrobeScaleOutput").value = `${Math.round(target.width)}%`; const layer = dollHost.querySelector(`[data-item="${current.id}"]`); if (layer) layer.style.width = `${target.width}%`; });
+  byId("wardrobeScale")?.addEventListener("input", event => { const target = wardrobeLayout(petId, current); target.width = Number(event.target.value); byId("wardrobeScaleOutput").value = `${Math.round(target.width)}%`; const layer = dollHost.querySelector(`[data-item="${current.id}"]`); if (layer) { layer.style.width = `${target.width}%`; if (current.slot === "base") layer.style.height = `${target.width}%`; } });
   byId("wardrobeScale")?.addEventListener("change", () => {
     app.store.adjustmentCount += 1;
     const gifts = checkAccessoryMilestones();
@@ -646,6 +729,7 @@ function bindWardrobeDragging(host, petId) {
       function end(endEvent) {
         layer.removeEventListener("pointermove", move); const start = JSON.parse(layer.dataset.drag || "{}");
         const changed = Math.hypot((endEvent?.clientX || start.x) - start.x, (endEvent?.clientY || start.y) - start.y) > 3;
+        if (changed) playSfx("place");
         if (changed) { app.store.adjustmentCount += 1; checkAccessoryMilestones(); }
         if (app.store.ownedItems.includes(item.id)) byId("wardrobeAutosave").textContent = "✓ 已自動換裝";
         app.selectedAccessory = item.id; renderWardrobe();
@@ -656,7 +740,7 @@ function bindWardrobeDragging(host, petId) {
 function openWardrobe() {
   void loadCosmeticAssets().then(() => {
     app.wardrobePet = app.store.activePet || app.store.unlockedPets[0] || "tiger";
-    app.wardrobeSeason = "permanent"; app.previewAccessory = null; renderWardrobe(); byId("wardrobeModal").showModal();
+    app.wardrobeSeason = "permanent"; app.previewAccessory = null; renderWardrobe(); openModal(byId("wardrobeModal"));
   });
 }
 function grantMilestone(key, itemId) {
@@ -941,7 +1025,7 @@ async function enterWorkbench(artifact) {
     app.game = { cells: asset.cells, readySeen: false, readyAt: 0, startedAt: Date.now(), postReadyAdjustments: 0, removedAfterReady: 0, triggerT2: false, triggerT3: false, triggerT4: false, moved: 0, finishing: false };
     resizeRepairCanvas();
     byId("petNudge").hidden = true; byId("finishButton").disabled = true;
-    if (!app.tutorialSeen) { byId("tutorialModal").showModal(); app.tutorialSeen = true; }
+    if (!app.tutorialSeen) { openModal(byId("tutorialModal")); app.tutorialSeen = true; }
   } catch (error) {
     app.game = null;
     showMessage(`${error.message}\n\n請確認 assets 資料夾內保留對應的文物圖片，再重新進入修復室。`, "圖片載入提醒");
@@ -1062,6 +1146,7 @@ function pointerDown(event) {
     if (!item.placed && box && x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) { cell = item; break; }
   }
   if (!cell) return;
+  playSfx("place");
   event.preventDefault(); canvas.setPointerCapture(event.pointerId);
   const reposition = Boolean(cell.hasBeenPlaced && app.game.readySeen);
   app.pointer = { id: event.pointerId, cell, x, y, wasPlaced: cell.placed, reposition, startedAt: performance.now(), startX: x, startY: y,
@@ -1083,6 +1168,7 @@ function pointerMove(event) {
 }
 function pointerUp(event) {
   if (!app.pointer || app.pointer.id !== event.pointerId) return;
+  playSfx("place");
   const drag = app.pointer, cell = drag.cell, moved = Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 7;
   const trayTop = app.canvasSize.height * .69;
   if (drag.wasPlaced && moved && drag.y >= trayTop) {
@@ -1126,6 +1212,7 @@ function registerPlacement() {
 }
 function pointerCancel(event) {
   if (!app.pointer) return;
+  playSfx("place");
   if (app.pointer.wasPlaced) {
     app.pointer.cell.placed = true; app.pointer.cell.x = app.pointer.originalX; app.pointer.cell.y = app.pointer.originalY;
   } else { app.pointer.cell.placed = false; app.pointer.cell.x = null; app.pointer.cell.y = null; }
@@ -1133,6 +1220,7 @@ function pointerCancel(event) {
 }
 function finishWorkbench() {
   if (!app.current || !app.game || app.game.finishing || !app.game.cells.every(cell => cell.placed)) return;
+  playSfx("stamp");
   app.game.finishing = true; app.game.finishedAt = Date.now(); updateFinishAvailability();
   hideReadyPrompt();
   setCompanionLine(GAME_DATA.nodes.T.T5);
@@ -1331,13 +1419,18 @@ function useOptionalKenneyAssets() {
 }
 
 function bindEvents() {
-  byId("startButton").addEventListener("click", beginJourney);
-  byId("skipPretestButton").addEventListener("click", () => finishPretest(true));
+  byId("startButton").addEventListener("click", () => { if (!sound.started) playSfx("door"); startAudioSession(); beginJourney(); });
+  byId("skipPretestButton").addEventListener("click", () => { if (!sound.started) playSfx("door"); startAudioSession(); finishPretest(true); });
+  byId("soundToggle").addEventListener("click", toggleSound);
+  document.addEventListener("click", event => {
+    if (event.target.closest(".guide-accordion summary, .knowledge-section summary")) playSfx("paper");
+  });
   byId("pretestBackButton").addEventListener("click", () => showScreen("home"));
   byId("pretestSkipButton").addEventListener("click", () => finishPretest(true));
   byId("enterHallButton").addEventListener("click", () => finishPretest(false));
   byId("continueToHallButton").addEventListener("click", openInitialPetChoice);
-  byId("guideButton").addEventListener("click", () => byId("guideModal").showModal());
+  byId("guideButton").addEventListener("click", () => openModal(byId("guideModal")));
+  byId("tutorialAgainButton").addEventListener("click", () => openModal(byId("tutorialModal")));
   byId("gachaGuideButton").addEventListener("click", () => showMessage("造辦處分級機率：御珍 SSR 5%／巧工 SR 20%／雅玩 S 35%／尚用 A 40%。\n隨緣開匣 10 箔：常駐全池隨機，重複退還 5 箔。\n御製欽點 20 箔：指定單一部位，必出未擁有珍品；該部位集齊後不可再抽。\n特展尋珍 15 箔：聖誕與新春限定配件不重複抽取。\n所有飾品皆由雙靈獸共用。", "多寶格賞玩說明"));
   byId("repeatPretestButton").addEventListener("click", () => { byId("guideModal").close(); app.direction = "A0"; buildPretest(); updatePretestButton(); beginJourney(); });
   byId("resetProgressButton").addEventListener("click", () => {
@@ -1358,7 +1451,6 @@ function bindEvents() {
     setCompanionLine(GAME_DATA.nodes.T.T1); drawWorkbench(); updateFinishAvailability();
   });
   byId("finishButton").addEventListener("click", finishWorkbench);
-  byId("tutorialAgainButton").addEventListener("click", () => byId("tutorialModal").showModal());
   byId("resultHallButton").addEventListener("click", () => { showScreen("hall"); renderHall(); });
   byId("nextArtifactButton").addEventListener("click", () => {
     const resultArtifactId = app.pendingResult?.artifactId || app.current?.id;
@@ -1372,7 +1464,7 @@ function bindEvents() {
   byId("spiritButton").addEventListener("click", openSpiritPavilion);
   byId("gachaButton").addEventListener("click", openGacha);
   byId("wardrobeButton").addEventListener("click", openWardrobe);
-  document.querySelectorAll(".gallery-tab").forEach(button => button.addEventListener("click", () => { app.activeGallery = button.dataset.gallery; renderHall(); }));
+  document.querySelectorAll(".gallery-tab").forEach(button => button.addEventListener("click", () => { playSfx("paper"); app.activeGallery = button.dataset.gallery; renderHall(); }));
   const canvas = byId("repairCanvas");
   canvas.addEventListener("pointerdown", pointerDown); canvas.addEventListener("pointermove", pointerMove);
   canvas.addEventListener("pointerup", pointerUp); canvas.addEventListener("pointercancel", pointerCancel); canvas.addEventListener("lostpointercapture", pointerCancel);
@@ -1388,7 +1480,7 @@ function bindEvents() {
 }
 
 function bootstrap() {
-  makeDialogButtonsWork(); buildPretest(); bindEvents(); useOptionalKenneyAssets();
+  initAudio(); makeDialogButtonsWork(); buildPretest(); bindEvents(); useOptionalKenneyAssets();
 }
 
 bootstrap();
