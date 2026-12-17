@@ -293,7 +293,7 @@ function playSfx(name) {
 }
 function openModal(dialog) {
   if (!dialog || dialog.open) return;
-  playSfx("paper"); dialog.showModal();
+  dialog.showModal();
 }
 
 function loadImage(src) {
@@ -420,7 +420,6 @@ function openInitialPetChoice() {
 function makeDialogButtonsWork() {
   document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => byId(button.dataset.close).close()));
   document.querySelectorAll("dialog").forEach(dialog => {
-    dialog.addEventListener("close", () => playSfx("paper"));
     dialog.addEventListener("click", event => { if (event.target === dialog && dialog.id !== "petChoiceModal") dialog.close(); });
   });
   byId("petChoiceModal").addEventListener("cancel", event => event.preventDefault());
@@ -1422,9 +1421,6 @@ function bindEvents() {
   byId("startButton").addEventListener("click", () => { if (!sound.started) playSfx("door"); startAudioSession(); beginJourney(); });
   byId("skipPretestButton").addEventListener("click", () => { if (!sound.started) playSfx("door"); startAudioSession(); finishPretest(true); });
   byId("soundToggle").addEventListener("click", toggleSound);
-  document.addEventListener("click", event => {
-    if (event.target.closest(".guide-accordion summary, .knowledge-section summary")) playSfx("paper");
-  });
   byId("pretestBackButton").addEventListener("click", () => showScreen("home"));
   byId("pretestSkipButton").addEventListener("click", () => finishPretest(true));
   byId("enterHallButton").addEventListener("click", () => finishPretest(false));
@@ -1464,7 +1460,10 @@ function bindEvents() {
   byId("spiritButton").addEventListener("click", openSpiritPavilion);
   byId("gachaButton").addEventListener("click", openGacha);
   byId("wardrobeButton").addEventListener("click", openWardrobe);
-  document.querySelectorAll(".gallery-tab").forEach(button => button.addEventListener("click", () => { playSfx("paper"); app.activeGallery = button.dataset.gallery; renderHall(); }));
+  document.querySelectorAll(".gallery-tab").forEach(button => button.addEventListener("click", () => {
+    if (button.dataset.gallery === app.activeGallery) return;
+    playSfx("paper"); app.activeGallery = button.dataset.gallery; renderHall();
+  }));
   const canvas = byId("repairCanvas");
   canvas.addEventListener("pointerdown", pointerDown); canvas.addEventListener("pointermove", pointerMove);
   canvas.addEventListener("pointerup", pointerUp); canvas.addEventListener("pointercancel", pointerCancel); canvas.addEventListener("lostpointercapture", pointerCancel);
