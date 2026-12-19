@@ -376,13 +376,18 @@ function createPetDoll(petId, options = {}) {
   const tryOn = options.preview && options.preview.petId === petId ? ACCESSORY_ITEMS.find(item => item.id === options.preview.itemId) : null;
   const itemsBySlot = new Map(chosen.filter(Boolean).map(item => [item.slot, item]));
   if (tryOn) itemsBySlot.set(tryOn.slot, tryOn);
+  for (const id of Object.values(options.previews || {})) {
+    const item = ACCESSORY_ITEMS.find(row => row.id === id);
+    if (item) itemsBySlot.set(item.slot, item);
+  }
   for (const slot of ["base", "pet", "head", "hand"]) {
     if (slot === "pet") {
       const pet = document.createElement("img"); pet.className = "pet-body"; pet.src = app.petArt[petId] || PETS[petId].image; pet.alt = ""; pet.draggable = false; doll.append(pet); continue;
     }
     const item = itemsBySlot.get(slot); if (!item) continue;
     const imageSrc = app.accessoryArt.get(item.id); if (!imageSrc) continue;
-    const layout = (options.preview?.itemId === item.id && options.preview.petId === petId && app.previewLayouts[item.id]) || accessoryLayout(petId, item);
+    const isPreview = options.preview?.itemId === item.id && options.preview.petId === petId || options.previews?.[slot] === item.id;
+    const layout = (isPreview && app.previewLayouts[item.id]) || accessoryLayout(petId, item);
     const layer = document.createElement("img"); layer.className = `pet-layer pet-layer-${slot}`; layer.src = imageSrc; layer.alt = ""; layer.draggable = false;
     layer.dataset.item = item.id;
     if (options.interactive) layer.classList.add("draggable-layer", ...(app.selectedAccessory === item.id ? ["selected-layer"] : []));
@@ -420,7 +425,9 @@ function openInitialPetChoice() {
 function makeDialogButtonsWork() {
   document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => byId(button.dataset.close).close()));
   document.querySelectorAll("dialog").forEach(dialog => {
-    dialog.addEventListener("click", event => { if (event.target === dialog && dialog.id !== "petChoiceModal") dialog.close(); });
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog && dialog.id !== "petChoiceModal" && !(dialog.id === "gachaRevealModal" && app.gachaBusy)) dialog.close();
+    });
   });
   byId("petChoiceModal").addEventListener("cancel", event => event.preventDefault());
 }
@@ -547,8 +554,15 @@ function renderHall() {
 }
 
 function updateFoilBalance() {
-  const balance = `鎏金箔 ${app.store.coins || 0}`;
-  [byId("hallFoilBalance"), byId("spiritBalance"), byId("gachaBalance")].forEach(node => { if (node) node.textContent = balance; });
+  [byId("hallFoilBalance"), byId("spiritBalance"), byId("gachaBalance")].forEach(node => {
+    if (node) node.innerHTML = renderFoilAmount(app.store.coins || 0);
+  });
+}
+function renderFoilCoinIcon() {
+  return '<svg class="foil-coin-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#E3BE69" stroke="#8A6621" stroke-width="1.3" fill-rule="evenodd" d="M12 1.8A10.2 10.2 0 1 0 12 22.2A10.2 10.2 0 1 0 12 1.8ZM8.9 8.9H15.1V15.1H8.9Z"/><circle cx="12" cy="12" r="8" fill="none" stroke="#FFF2C2" stroke-opacity=".65" stroke-width="1"/><rect x="8.9" y="8.9" width="6.2" height="6.2" rx=".5" fill="none" stroke="#8A6621" stroke-width="1.1"/></svg>';
+}
+function renderFoilAmount(amount, prefix = "", suffix = "") {
+  return '<span class="foil-amount">' + renderFoilCoinIcon() + '<span>' + prefix + amount + ' 鎏金箔' + suffix + '</span></span>';
 }
 
 function openSpiritPavilion() {
@@ -561,7 +575,7 @@ function openSpiritPavilion() {
       const description = document.createElement("p"); description.textContent = pet.description;
       const button = document.createElement("button"); button.type = "button";
       if (!unlocked) {
-        button.className = "primary-button"; button.textContent = "花費 30 鎏金箔喚醒"; button.disabled = app.store.coins < 30;
+        button.className = "primary-button"; button.innerHTML = renderFoilAmount(30, "花費 ", " 喚醒"); button.disabled = app.store.coins < 30;
         button.addEventListener("click", () => {
           if (app.store.coins < 30) return;
           app.store.coins -= 30; app.store.unlockedPets.push(id); app.store.activePet = id;
@@ -591,9 +605,10 @@ function renderGacha() {
     <p id="gachaBalance" class="gacha-balance foil-balance">鎏金箔 ${app.store.coins}</p>
     <section class="featured-window"><h3>本期精選賞寶</h3><div class="featured-items">${featured.map(item => `<div class="featured-item"><img src="${app.accessoryArt.get(item.id) || ""}" alt=""><span>${item.name}</span>${!item.season && app.gachaSeason !== "permanent" ? "<small>常駐珍藏</small>" : ""}</div>`).join("")}</div></section>
     ${app.gachaSeason === "permanent" ? `<p class="gacha-shared-note">所有飾品皆為雙靈獸共用</p><div class="gacha-targets"><b>御製欽點部位</b><div class="slot-targets">${slots.map(slot => `<button type="button" class="slot-target${app.gachaSlot === slot.id ? " active" : ""}" data-slot-target="${slot.id}" aria-label="${slot.name}${slot.complete ? "，已集齊" : ""}" title="${slot.name}" ${slot.complete ? "disabled" : ""}><span>${slot.id === "head" ? "冠" : slot.id === "hand" ? "持" : "座"}</span><small>${slot.complete ? "已集齊" : slot.name}</small></button>`).join("")}</div></div>
-      <div class="gacha-options"><article><span class="gacha-mark">隨</span><div><h3>隨緣開匣</h3><p>常駐全池隨機一件</p></div><button class="primary-button" type="button" data-pull="random">10 鎏金箔</button></article><article><span class="gacha-mark">製</span><div><h3>御製欽點</h3><p>指定${selectedSlot.name}・必出未擁有</p></div><button class="primary-button" type="button" data-pull="slot" ${selectedSlot.complete ? "disabled" : ""}>20 鎏金箔</button></article></div>`
-      : `<div class="season-chest"><div class="season-chest-seal">${app.gachaSeason === "christmas" ? "雪" : "春"}</div><div><h3>${app.gachaSeason === "christmas" ? "紫禁雪夜・聖誕特展匣" : "宮燈迎春・新春特展匣"}</h3><p>15 鎏金箔抽取一件尚未收集的限定配件。每款只會抽出一次。</p></div><button id="seasonPullButton" class="primary-button" type="button">特展尋珍・15 鎏金箔</button></div><div class="season-preview-grid">${ACCESSORY_ITEMS.filter(item => item.season === app.gachaSeason).map(item => `<div class="season-preview-card"><img src="${app.accessoryArt.get(item.id) || ""}" alt=""><span>${item.name}</span>${app.store.ownedItems.includes(item.id) ? "<b>已獲得</b>" : ""}</div>`).join("")}</div>`}
+      <div class="gacha-options"><article><span class="gacha-mark">隨</span><div><h3>隨緣開匣</h3><p>常駐全池隨機一件</p></div><button class="primary-button" type="button" data-pull="random">${renderFoilAmount(10)}</button></article><article><span class="gacha-mark">製</span><div><h3>御製欽點</h3><p>指定${selectedSlot.name}・必出未擁有</p></div><button class="primary-button" type="button" data-pull="slot" ${selectedSlot.complete ? "disabled" : ""}>${renderFoilAmount(20)}</button></article></div>`
+      : `<div class="season-chest"><div class="season-chest-seal">${app.gachaSeason === "christmas" ? "雪" : "春"}</div><div><h3>${app.gachaSeason === "christmas" ? "紫禁雪夜・聖誕特展匣" : "宮燈迎春・新春特展匣"}</h3><p>15 鎏金箔抽取一件尚未收集的限定配件。每款只會抽出一次。</p></div><button id="seasonPullButton" class="primary-button" type="button">${renderFoilAmount(15, "特展尋珍・")}</button></div><div class="season-preview-grid">${ACCESSORY_ITEMS.filter(item => item.season === app.gachaSeason).map(item => `<div class="season-preview-card"><img src="${app.accessoryArt.get(item.id) || ""}" alt=""><span>${item.name}</span>${app.store.ownedItems.includes(item.id) ? "<b>已獲得</b>" : ""}</div>`).join("")}</div>`}
     <p id="gachaResult" class="gacha-result" aria-live="polite"></p>`;
+  updateFoilBalance();
   host.querySelectorAll("[data-gacha-season]").forEach(button => button.addEventListener("click", () => { app.gachaSeason = button.dataset.gachaSeason; renderGacha(); }));
   host.querySelectorAll("[data-slot-target]").forEach(button => button.addEventListener("click", () => { app.gachaSlot = button.dataset.slotTarget; renderGacha(); }));
   host.querySelectorAll("[data-pull]").forEach(button => button.addEventListener("click", () => {
@@ -601,7 +616,13 @@ function renderGacha() {
   }));
   const seasonal = byId("seasonPullButton"); if (seasonal) seasonal.addEventListener("click", drawSeasonalItem);
 }
-function openGacha() { void loadCosmeticAssets().then(() => { renderGacha(); openModal(byId("gachaModal")); }); }
+function openGacha(hint = "") {
+  void loadCosmeticAssets().then(() => {
+    renderGacha();
+    if (typeof hint === "string" && hint) byId("gachaResult").textContent = hint;
+    openModal(byId("gachaModal"));
+  });
+}
 function rollRarity() {
   let roll = Math.random() * 100;
   for (const row of GACHA_RATES) { roll -= row.rate; if (roll < 0) return row.id; }
@@ -610,26 +631,43 @@ function rollRarity() {
 function grantAccessory(itemId) {
   if (!app.store.ownedItems.includes(itemId)) app.store.ownedItems.push(itemId);
 }
+function initGachaReveal() {
+  const dialog = byId("gachaRevealModal");
+  dialog.addEventListener("cancel", event => { if (app.gachaBusy) event.preventDefault(); });
+  dialog.addEventListener("close", () => { if (byId("gachaModal").open) renderGacha(); });
+  byId("gachaRevealContent").addEventListener("click", event => {
+    const action = event.target.closest("[data-reveal-action]"); if (!action || app.gachaBusy) return;
+    const item = ACCESSORY_ITEMS.find(row => row.id === action.dataset.item);
+    const petId = action.dataset.pet;
+    dialog.close();
+    if (action.dataset.revealAction === "wardrobe" && item) {
+      app.store.equipped[petId][item.slot] = item.id;
+      byId("gachaModal").close();
+      openWardrobe({ petId, itemId: item.id, season: item.season || "permanent" });
+    }
+  });
+}
 function animateGacha(item, petId, cost, allowDuplicate = true) {
   if (!item || app.gachaBusy || app.store.coins < cost) return;
   app.gachaBusy = true; app.store.coins -= cost; updateFoilBalance();
-  const result = byId("gachaResult");
-  result.innerHTML = `<div class="gacha-opening"><div class="opening-chest"><img src="${app.gachaBoxArt}" alt="宮廷木匣"><i></i></div><p>寶匣輕啟・珍光將現</p></div>`;
-  document.querySelectorAll("[data-pull], #seasonPullButton").forEach(button => { button.disabled = true; });
-  window.setTimeout(() => result.querySelector(".opening-chest")?.classList.add("glowing"), 360);
+  const dialog = byId("gachaRevealModal"), result = byId("gachaRevealContent");
+  result.innerHTML = '<div class="gacha-opening"><div class="opening-chest"><img src="' + app.gachaBoxArt + '" alt="宮廷木匣"><i></i></div><p>寶匣輕啟・珍光將現</p></div>';
+  if (!dialog.open) dialog.showModal();
+  window.setTimeout(() => result.querySelector(".opening-chest")?.classList.add("glowing"), 120);
   window.setTimeout(() => {
     const duplicate = app.store.ownedItems.includes(item.id);
-    let note;
-    if (duplicate && allowDuplicate) { app.store.coins += 5; note = "重複珍品已化作 5 片鎏金箔，收入錦匣。"; }
-    else { grantAccessory(item.id); note = "已收入雙靈獸共用圖鑑，可在更衣室為任一夥伴試穿。"; }
+    if (duplicate && allowDuplicate) app.store.coins += 5;
+    else grantAccessory(item.id);
     updateFoilBalance(); app.gachaBusy = false;
-    document.querySelectorAll("[data-pull], #seasonPullButton").forEach(button => { button.disabled = false; });
-    const rarity = item.season ? "特展" : `${item.rarity}・${GACHA_RATES.find(row => row.id === item.rarity)?.name || "雅玩"}`;
-    result.innerHTML = `<article class="gacha-prize rarity-${item.rarity || "season"}"><div class="prize-sparkles" aria-hidden="true">✦　✧　✦</div><img src="${app.accessoryArt.get(item.id) || ""}" alt="${item.name}"><p class="eyebrow">${rarity}</p><h3>${duplicate ? "珍品重逢" : "匣啟得珍"}・${item.name}</h3><p>${note}</p><button class="primary-button" id="goWardrobeButton" type="button">立即前往更衣室試穿</button></article>`;
-    const go = byId("goWardrobeButton"); go?.addEventListener("click", () => {
-      app.store.equipped[petId][item.slot] = item.id; app.wardrobePet = petId; app.wardrobeSeason = item.season || "permanent"; app.selectedAccessory = item.id;
-      byId("gachaModal").close(); renderWardrobe(); openModal(byId("wardrobeModal"));
-    });
+    const rarity = item.season ? "特展" : item.rarity + "・" + (GACHA_RATES.find(row => row.id === item.rarity)?.name || "雅玩");
+    const slot = ACCESSORY_SLOTS.find(row => row.id === item.slot).name;
+    result.innerHTML = '<article class="gacha-prize rarity-' + (item.rarity || "season") + '">' +
+      '<div class="prize-sparkles" aria-hidden="true">✦　✧　✦</div><img src="' + (app.accessoryArt.get(item.id) || "") + '" alt="' + item.name + '">' +
+      '<p class="eyebrow">' + rarity + '</p><h2>' + (duplicate ? "珍品重逢" : "匣啟得珍") + '・' + item.name + '</h2><span class="prize-slot">' + slot + '</span>' +
+      (duplicate && allowDuplicate ? '<p class="prize-refund">' + renderFoilAmount(5, "+", " 退還") + '</p>' : '<p>已收入雙靈獸共用圖鑑</p>') +
+      '<div class="reveal-actions"><button class="primary-button" type="button" data-reveal-action="wardrobe" data-item="' + item.id + '" data-pet="' + petId + '">前往更衣室穿戴</button>' +
+      '<button class="secondary-button" type="button" data-reveal-action="return">收下返回</button></div></article>';
+    result.querySelector("button")?.focus();
   }, 1200);
 }
 function drawPermanentItem(mode, petId, slotId) {
@@ -657,89 +695,181 @@ function drawSeasonalItem() {
   animateGacha(pool[Math.floor(Math.random() * pool.length)], petId, 15, false);
 }
 
-function renderWardrobe() {
-  const host = byId("wardrobeContent"), petId = app.wardrobePet || app.store.activePet || "tiger", pet = PETS[petId];
-  const items = ACCESSORY_ITEMS.filter(item => item.season === (app.wardrobeSeason === "permanent" ? undefined : app.wardrobeSeason));
-  const selected = ACCESSORY_ITEMS.find(item => item.id === app.selectedAccessory) || items[0];
-  if (selected && app.wardrobeSeason !== "permanent" && selected.season !== app.wardrobeSeason) app.selectedAccessory = items[0]?.id || "head-01";
-  const current = ACCESSORY_ITEMS.find(item => item.id === app.selectedAccessory) || selected;
-  const owned = app.store.ownedItems.includes(current.id), equipped = app.store.equipped[petId]?.[current.slot] === current.id;
-  const isPreview = app.previewAccessory?.petId === petId && app.previewAccessory?.itemId === current.id;
-  const obtainText = current.milestone ? ACCESSORY_GET_TEXT[current.milestone] : current.season ? `透過「${ACCESSORY_SEASONS.find(item => item.id === current.season).name}」特展匣取得。` : "可在多寶格常駐池抽取；修復文物可累積鎏金箔。";
-  const layout = wardrobeLayout(petId, current);
-  host.innerHTML = `<div class="wardrobe-toolbar"><div class="season-tabs" role="tablist" aria-label="配件櫥窗">${ACCESSORY_SEASONS.map(season => `<button type="button" class="season-tab${app.wardrobeSeason === season.id ? " active" : ""}" data-wardrobe-season="${season.id}">${season.name}</button>`).join("")}</div><div class="wardrobe-pets">${Object.keys(PETS).map(id => `<button class="pet-switch-tab${petId === id ? " active" : ""}" type="button" data-wardrobe-pet="${id}">${PETS[id].name}${id === app.store.activePet ? "・同行中" : ""}</button>`).join("")}</div></div>
-    <div class="wardrobe-layout"><section class="wardrobe-preview-panel"><div class="wardrobe-doll-stage" id="wardrobeDoll" aria-label="可拖曳調整配件位置"></div><h3>${pet.name}的衣櫥</h3><p class="wardrobe-selected-name">${current.name}</p><p class="wardrobe-obtain">${owned ? equipped ? "已穿戴中・拖曳配件即可調整位置。" : "點選圖鑑即可穿戴；拖曳可調整位置。" : `${isPreview ? "免費試穿預覽中・" : "可免費點選預覽・"}${obtainText}`}</p><div class="wardrobe-item-actions">${owned ? `<button id="wardrobeRemoveButton" class="secondary-button" type="button">${equipped ? "卸下" : "穿戴"}</button><button id="wardrobeResetLayoutButton" class="secondary-button" type="button">恢復預設</button>` : current.milestone ? `<span class="wardrobe-milestone">${obtainText}</span>` : `<button id="wardrobeFindButton" class="secondary-button" type="button">前往多寶格尋寶</button>`}</div><label class="scale-slider-wrap" for="wardrobeScale">大小微調<input id="wardrobeScale" type="range" min="10" max="85" step="1" value="${Math.round(layout.width)}"><output id="wardrobeScaleOutput">${Math.round(layout.width)}%</output></label><p class="wardrobe-autosave" id="wardrobeAutosave">${owned ? "✓ 已自動換裝" : "拖曳配件可免費預覽位置"}</p></section><section class="accessory-catalog" aria-label="配件圖鑑">${items.map(item => `<button type="button" class="accessory-tile${app.selectedAccessory === item.id ? " selected" : ""}${app.store.ownedItems.includes(item.id) ? " owned" : " locked"}" data-accessory="${item.id}" aria-label="${item.name}${app.store.ownedItems.includes(item.id) ? "，點選穿戴或卸下" : "，點選免費預覽"}"><span class="accessory-thumb"><img src="${app.accessoryArt.get(item.id) || ""}" alt="" loading="lazy"></span><span class="accessory-tile-name">${item.name}</span><span class="accessory-tile-state">${app.store.ownedItems.includes(item.id) ? app.store.equipped[petId]?.[item.slot] === item.id ? "穿戴中" : "已入庫" : "點選預覽"}</span></button>`).join("")}</section></div>`;
-  const scaleControl = byId("wardrobeScale");
-  if (current.slot === "base") { scaleControl.min = "50"; scaleControl.max = "175"; scaleControl.value = String(layout.width); byId("wardrobeScaleOutput").value = `${Math.round(layout.width)}%`; }
-  const actions = host.querySelector(".wardrobe-item-actions");
-  if (!byId("wardrobeResetLayoutButton")) {
-    const reset = document.createElement("button"); reset.id = "wardrobeResetLayoutButton"; reset.type = "button"; reset.className = "secondary-button"; reset.textContent = "恢復預設"; actions.append(reset);
-  }
-  const dollHost = byId("wardrobeDoll"); dollHost.replaceChildren(createPetDoll(petId, { preview: app.previewAccessory, interactive: true }));
-  host.querySelectorAll("[data-wardrobe-season]").forEach(button => button.addEventListener("click", () => { app.wardrobeSeason = button.dataset.wardrobeSeason; app.selectedAccessory = (ACCESSORY_ITEMS.find(item => item.season === (app.wardrobeSeason === "permanent" ? undefined : app.wardrobeSeason)) || ACCESSORY_ITEMS[0]).id; app.previewAccessory = null; renderWardrobe(); }));
-  host.querySelectorAll("[data-wardrobe-pet]").forEach(button => button.addEventListener("click", () => { app.wardrobePet = button.dataset.wardrobePet; app.previewAccessory = null; renderWardrobe(); }));
-  host.querySelectorAll("[data-accessory]").forEach(button => button.addEventListener("click", () => {
-    const item = ACCESSORY_ITEMS.find(row => row.id === button.dataset.accessory); if (!item) return;
-    playSfx("place");
-    app.selectedAccessory = item.id; app.wardrobeSeason = item.season || "permanent";
-    if (app.store.ownedItems.includes(item.id)) {
-      if (app.store.equipped[petId]?.[item.slot] === item.id) delete app.store.equipped[petId][item.slot]; else app.store.equipped[petId][item.slot] = item.id;
-      app.previewAccessory = null;
-    } else app.previewAccessory = { petId, itemId: item.id };
-    renderWardrobe();
-  }));
-  byId("wardrobeRemoveButton")?.addEventListener("click", () => {
-    if (equipped) delete app.store.equipped[petId][current.slot]; else app.store.equipped[petId][current.slot] = current.id;
-    app.previewAccessory = null; renderWardrobe();
-  });
-  byId("wardrobeResetLayoutButton")?.addEventListener("click", () => { delete app.store.outfitLayouts[petId][current.id]; delete app.previewLayouts[current.id]; renderWardrobe(); });
-  byId("wardrobeFindButton")?.addEventListener("click", () => { byId("wardrobeModal").close(); app.gachaSeason = current.season || "permanent"; openGacha(); });
-  byId("wardrobeScale")?.addEventListener("input", event => { const target = wardrobeLayout(petId, current); target.width = Number(event.target.value); byId("wardrobeScaleOutput").value = `${Math.round(target.width)}%`; const layer = dollHost.querySelector(`[data-item="${current.id}"]`); if (layer) { layer.style.width = `${target.width}%`; if (current.slot === "base") layer.style.height = `${target.width}%`; } });
-  byId("wardrobeScale")?.addEventListener("change", () => {
-    app.store.adjustmentCount += 1;
-    const gifts = checkAccessoryMilestones();
-    if (gifts.length) { renderWardrobe(); byId("wardrobeAutosave").textContent = `✦ 里程碑贈禮已入庫：${gifts.join("、")}`; return; }
-    byId("wardrobeAutosave").textContent = owned ? "✓ 已自動換裝" : "✓ 試穿位置已更新";
-  });
-  bindWardrobeDragging(dollHost, petId);
+function setWardrobeDrawer(open) {
+  byId("wardrobeDrawer").hidden = !open;
+  byId("wardrobeContent").classList.toggle("drawer-open", open);
+  byId("wardrobeDrawerOpen").setAttribute("aria-expanded", String(open));
 }
-
+function wardrobeVisibleItem(item) {
+  return item && (app.wardrobePreviews?.[item.slot] === item.id || app.store.equipped[app.wardrobePet]?.[item.slot] === item.id && !app.wardrobePreviews?.[item.slot]);
+}
 function wardrobeLayout(petId, item) {
-  if (app.previewAccessory?.petId === petId && app.previewAccessory.itemId === item.id) {
-    app.previewLayouts[item.id] ||= { ...accessoryLayout(petId, item) }; return app.previewLayouts[item.id];
+  if (!app.store.ownedItems.includes(item.id)) {
+    app.previewLayouts[item.id] ||= { ...accessoryLayout(petId, item) };
+    return app.previewLayouts[item.id];
   }
-  app.store.outfitLayouts[petId][item.id] ||= { ...accessoryLayout(petId, item) }; return app.store.outfitLayouts[petId][item.id];
+  app.store.outfitLayouts[petId][item.id] ||= { ...accessoryLayout(petId, item) };
+  return app.store.outfitLayouts[petId][item.id];
+}
+function updateWardrobeControls() {
+  const item = ACCESSORY_ITEMS.find(row => row.id === app.selectedAccessory);
+  const visible = wardrobeVisibleItem(item);
+  const previews = Object.values(app.wardrobePreviews || {}).filter(Boolean);
+  const status = byId("wardrobeStatus");
+  status.textContent = previews.length ? "✨ 試穿預覽中（含未擁有飾品，離開不會保存）" : "✓ 已自動儲存目前穿搭";
+  status.classList.toggle("has-preview", previews.length > 0);
+  const find = byId("wardrobeFindButton");
+  find.hidden = !previews.length;
+  const scale = byId("wardrobeScale");
+  scale.disabled = !visible;
+  byId("wardrobeRemoveButton").hidden = !visible;
+  byId("wardrobeResetLayoutButton").hidden = !visible;
+  if (visible) {
+    const layout = wardrobeLayout(app.wardrobePet, item);
+    scale.min = item.slot === "base" ? "50" : "10";
+    scale.max = item.slot === "base" ? "175" : "85";
+    scale.value = String(layout.width);
+    byId("wardrobeScaleOutput").value = Math.round(layout.width) + "%";
+  } else byId("wardrobeScaleOutput").value = "—";
+  byId("wardrobeDoll").querySelectorAll(".pet-layer").forEach(layer => layer.classList.toggle("selected-layer", layer.dataset.item === app.selectedAccessory));
+  byId("wardrobeCatalog").querySelectorAll("[data-accessory]").forEach(button => {
+    const selected = button.dataset.accessory === app.selectedAccessory;
+    button.classList.toggle("selected", selected); button.setAttribute("aria-pressed", String(selected));
+  });
+}
+function renderWardrobe() {
+  const petId = app.wardrobePet, catalog = byId("wardrobeCatalog");
+  byId("wardrobeCount").textContent = "已擁有 " + app.store.ownedItems.length + " / 27 件";
+  byId("wardrobePets").innerHTML = Object.keys(PETS).map(id =>
+    '<button class="pet-switch-tab' + (petId === id ? ' active' : '') + '" type="button" data-wardrobe-pet="' + id + '" aria-pressed="' + (petId === id) + '">' + PETS[id].name + '</button>'
+  ).join("");
+  byId("wardrobeSeasons").innerHTML = ACCESSORY_SEASONS.map(season =>
+    '<button type="button" role="tab" aria-selected="' + (app.wardrobeSeason === season.id) + '" class="season-tab' + (app.wardrobeSeason === season.id ? ' active' : '') + '" data-wardrobe-season="' + season.id + '">' + season.name + '</button>'
+  ).join("");
+  const items = ACCESSORY_ITEMS.filter(item => item.season === (app.wardrobeSeason === "permanent" ? undefined : app.wardrobeSeason))
+    .sort((a, b) => Number(app.store.ownedItems.includes(b.id)) - Number(app.store.ownedItems.includes(a.id)));
+  const scroll = catalog.scrollTop;
+  catalog.innerHTML = items.map(item => {
+    const owned = app.store.ownedItems.includes(item.id);
+    const equipped = app.store.equipped[petId]?.[item.slot] === item.id && !app.wardrobePreviews?.[item.slot];
+    const selected = app.selectedAccessory === item.id;
+    return '<button type="button" class="accessory-tile ' + (owned ? 'owned' : 'locked') + (selected ? ' selected' : '') + '" data-accessory="' + item.id + '" aria-pressed="' + selected + '">' +
+      '<span class="accessory-thumb"><img src="' + (app.accessoryArt.get(item.id) || '') + '" alt="" loading="lazy"></span>' +
+      '<span class="accessory-badge">' + (owned ? equipped ? '穿戴中' : '已擁有' : '🔒 未擁有') + '</span>' +
+      '<span class="accessory-tile-name">' + item.name + '</span><span class="accessory-tile-state">' + (owned ? equipped ? '穿戴中' : '可穿戴' : '試穿預覽') + '</span></button>';
+  }).join("");
+  catalog.scrollTop = scroll;
+  const stage = byId("wardrobeDoll");
+  stage.replaceChildren(createPetDoll(petId, { previews: app.wardrobePreviews, interactive: true }));
+  bindWardrobeDragging(stage, petId);
+  updateWardrobeControls();
 }
 function bindWardrobeDragging(host, petId) {
   host.querySelectorAll(".draggable-layer").forEach(layer => {
     layer.addEventListener("pointerdown", event => {
-      event.preventDefault(); const item = ACCESSORY_ITEMS.find(row => row.id === layer.dataset.item); if (!item) return;
-      app.selectedAccessory = item.id; if (!app.store.ownedItems.includes(item.id)) app.previewAccessory = { petId, itemId: item.id };
+      if (event.button !== 0 || !wardrobeLayerHit(layer, event)) return;
+      event.preventDefault(); event.stopPropagation();
+      const item = ACCESSORY_ITEMS.find(row => row.id === layer.dataset.item); if (!item) return;
+      app.selectedAccessory = item.id; updateWardrobeControls();
       const layout = wardrobeLayout(petId, item), rect = host.getBoundingClientRect();
-      layer.setPointerCapture(event.pointerId); layer.dataset.drag = JSON.stringify({ x: event.clientX, y: event.clientY, left: layout.x, top: layout.y, width: rect.width, height: rect.height });
-      layer.addEventListener("pointermove", move); layer.addEventListener("pointerup", end, { once: true }); layer.addEventListener("pointercancel", end, { once: true });
-      function move(moveEvent) {
-        if (!layer.hasPointerCapture(moveEvent.pointerId)) return;
-        const start = JSON.parse(layer.dataset.drag), current = wardrobeLayout(petId, item);
-        current.x = Math.max(4, Math.min(96, start.left + (moveEvent.clientX - start.x) / start.width * 100));
-        current.y = Math.max(4, Math.min(96, start.top + (moveEvent.clientY - start.y) / start.height * 100));
-        layer.style.left = `${current.x}%`; layer.style.top = `${current.y}%`;
+      layer.setPointerCapture(event.pointerId);
+      const start = { x: event.clientX, y: event.clientY, left: layout.x, top: layout.y };
+      function move(e) {
+        if (!layer.hasPointerCapture(e.pointerId)) return;
+        layout.x = Math.max(4, Math.min(96, start.left + (e.clientX - start.x) / rect.width * 100));
+        layout.y = Math.max(4, Math.min(96, start.top + (e.clientY - start.y) / rect.height * 100));
+        layer.style.left = layout.x + "%"; layer.style.top = layout.y + "%";
       }
-      function end(endEvent) {
-        layer.removeEventListener("pointermove", move); const start = JSON.parse(layer.dataset.drag || "{}");
-        const changed = Math.hypot((endEvent?.clientX || start.x) - start.x, (endEvent?.clientY || start.y) - start.y) > 3;
-        if (changed) playSfx("place");
-        if (changed) { app.store.adjustmentCount += 1; checkAccessoryMilestones(); }
-        if (app.store.ownedItems.includes(item.id)) byId("wardrobeAutosave").textContent = "✓ 已自動換裝";
-        app.selectedAccessory = item.id; renderWardrobe();
+      function end(e) {
+        layer.removeEventListener("pointermove", move); layer.removeEventListener("pointerup", end); layer.removeEventListener("pointercancel", end);
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 3) {
+          playSfx("place"); app.store.adjustmentCount += 1; checkAccessoryMilestones();
+        }
+        renderWardrobe();
       }
+      layer.addEventListener("pointermove", move); layer.addEventListener("pointerup", end); layer.addEventListener("pointercancel", end);
     });
   });
 }
-function openWardrobe() {
+const wardrobeLayerMasks = new WeakMap();
+function wardrobeLayerHit(layer, event) {
+  if (!layer.complete || !layer.naturalWidth) return true;
+  const rect = layer.getBoundingClientRect();
+  const scale = Math.min(rect.width / layer.naturalWidth, rect.height / layer.naturalHeight);
+  if (!scale) return false;
+  const x = Math.floor((event.clientX - rect.left - (rect.width - layer.naturalWidth * scale) / 2) / scale);
+  const y = Math.floor((event.clientY - rect.top - (rect.height - layer.naturalHeight * scale) / 2) / scale);
+  if (x < 0 || y < 0 || x >= layer.naturalWidth || y >= layer.naturalHeight) return false;
+  let context = wardrobeLayerMasks.get(layer);
+  if (!context) {
+    const canvas = document.createElement("canvas");
+    canvas.width = layer.naturalWidth; canvas.height = layer.naturalHeight;
+    context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(layer, 0, 0); wardrobeLayerMasks.set(layer, context);
+  }
+  return context.getImageData(x, y, 1, 1).data[3] > 12;
+}
+function initWardrobeControls() {
+  byId("wardrobeDrawerOpen").addEventListener("click", () => setWardrobeDrawer(true));
+  byId("wardrobeDrawerClose").addEventListener("click", () => setWardrobeDrawer(false));
+  byId("wardrobeStageArea").addEventListener("click", event => {
+    const layer = event.target.closest(".pet-layer");
+    if (byId("wardrobeContent").classList.contains("drawer-open") && (!layer || !wardrobeLayerHit(layer, event))) setWardrobeDrawer(false);
+  });
+  byId("wardrobePets").addEventListener("click", event => {
+    const button = event.target.closest("[data-wardrobe-pet]"); if (!button || button.dataset.wardrobePet === app.wardrobePet) return;
+    app.wardrobePet = button.dataset.wardrobePet; app.wardrobePreviews = {}; app.previewLayouts = {};
+    app.selectedAccessory = Object.values(app.store.equipped[app.wardrobePet])[0] || null; renderWardrobe();
+  });
+  byId("wardrobeSeasons").addEventListener("click", event => {
+    const button = event.target.closest("[data-wardrobe-season]"); if (!button) return;
+    app.wardrobeSeason = button.dataset.wardrobeSeason; byId("wardrobeCatalog").scrollTop = 0; renderWardrobe();
+  });
+  byId("wardrobeCatalog").addEventListener("click", event => {
+    const button = event.target.closest("[data-accessory]"); if (!button) return;
+    const item = ACCESSORY_ITEMS.find(row => row.id === button.dataset.accessory); if (!item) return;
+    playSfx("place"); app.selectedAccessory = item.id;
+    if (app.store.ownedItems.includes(item.id)) {
+      const replacingPreview = Boolean(app.wardrobePreviews[item.slot]);
+      delete app.wardrobePreviews[item.slot];
+      if (!replacingPreview && app.store.equipped[app.wardrobePet][item.slot] === item.id) delete app.store.equipped[app.wardrobePet][item.slot];
+      else app.store.equipped[app.wardrobePet][item.slot] = item.id;
+    } else if (app.wardrobePreviews[item.slot] === item.id) delete app.wardrobePreviews[item.slot];
+    else app.wardrobePreviews[item.slot] = item.id;
+    renderWardrobe();
+  });
+  byId("wardrobeRemoveButton").addEventListener("click", () => {
+    const item = ACCESSORY_ITEMS.find(row => row.id === app.selectedAccessory); if (!item) return;
+    if (app.wardrobePreviews[item.slot] === item.id) delete app.wardrobePreviews[item.slot];
+    else if (app.store.equipped[app.wardrobePet][item.slot] === item.id) delete app.store.equipped[app.wardrobePet][item.slot];
+    playSfx("place"); renderWardrobe();
+  });
+  byId("wardrobeResetLayoutButton").addEventListener("click", () => {
+    const item = ACCESSORY_ITEMS.find(row => row.id === app.selectedAccessory); if (!item) return;
+    delete app.store.outfitLayouts[app.wardrobePet][item.id]; delete app.previewLayouts[item.id]; renderWardrobe();
+  });
+  byId("wardrobeScale").addEventListener("input", event => {
+    const item = ACCESSORY_ITEMS.find(row => row.id === app.selectedAccessory); if (!wardrobeVisibleItem(item)) return;
+    const layout = wardrobeLayout(app.wardrobePet, item); layout.width = Number(event.target.value);
+    byId("wardrobeScaleOutput").value = Math.round(layout.width) + "%";
+    const layer = byId("wardrobeDoll").querySelector('[data-item="' + item.id + '"]');
+    if (layer) { layer.style.width = layout.width + "%"; if (item.slot === "base") layer.style.height = layout.width + "%"; }
+  });
+  byId("wardrobeScale").addEventListener("change", () => { app.store.adjustmentCount += 1; checkAccessoryMilestones(); renderWardrobe(); });
+  byId("wardrobeFindButton").addEventListener("click", () => {
+    const id = Object.values(app.wardrobePreviews || {}).find(id => id === app.selectedAccessory) || Object.values(app.wardrobePreviews || {})[0];
+    const item = ACCESSORY_ITEMS.find(row => row.id === id); if (!item) return;
+    byId("wardrobeModal").close(); app.gachaSeason = item.season || "permanent"; openGacha(item.milestone ? ACCESSORY_GET_TEXT[item.milestone] : "");
+  });
+  byId("wardrobeModal").addEventListener("close", () => { setWardrobeDrawer(false); app.wardrobePreviews = {}; app.previewLayouts = {}; });
+}
+
+function openWardrobe(options = {}) {
   void loadCosmeticAssets().then(() => {
-    app.wardrobePet = app.store.activePet || app.store.unlockedPets[0] || "tiger";
-    app.wardrobeSeason = "permanent"; app.previewAccessory = null; renderWardrobe(); openModal(byId("wardrobeModal"));
+    app.wardrobePet = options.petId || app.store.activePet || app.store.unlockedPets[0] || "tiger";
+    app.wardrobeSeason = options.season || "permanent"; app.wardrobePreviews = {}; app.previewLayouts = {};
+    app.selectedAccessory = options.itemId || Object.values(app.store.equipped[app.wardrobePet])[0] || null;
+    setWardrobeDrawer(false); renderWardrobe(); openModal(byId("wardrobeModal"));
   });
 }
 function grantMilestone(key, itemId) {
@@ -1287,7 +1417,7 @@ function renderResult(entry) {
   byId("metricRepositions").textContent = `${entry.maxRepositions || 0} 次`;
   byId("metricLongestDrag").textContent = `${(entry.longestDragSeconds || 0).toFixed(1)} 秒`;
   byId("sealTitle").textContent = entry.seal || (entry.foilEarned === 15 ? "恰到好處" : "匠心獨運");
-  byId("foilAmount").textContent = `+${entry.foilEarned} 鎏金箔`;
+  byId("foilAmount").innerHTML = renderFoilAmount(entry.foilEarned, "+");
   byId("foilMilestones").textContent = entry.milestones.length ? `✦ ${entry.milestones.join("、")}` : "";
   byId("nextArtifactButton").textContent = "前往下一件 ›";
   byId("resultCanvas").closest(".result-art-wrap").classList.toggle("has-gaps", Boolean(entry.hasGaps));
@@ -1479,7 +1609,7 @@ function bindEvents() {
 }
 
 function bootstrap() {
-  initAudio(); makeDialogButtonsWork(); buildPretest(); bindEvents(); useOptionalKenneyAssets();
+  initAudio(); makeDialogButtonsWork(); initWardrobeControls(); initGachaReveal(); updateFoilBalance(); buildPretest(); bindEvents(); useOptionalKenneyAssets();
 }
 
 bootstrap();

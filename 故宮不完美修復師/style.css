@@ -923,3 +923,133 @@ h1, h2, h3 { font-family: var(--serif); }
   .lobby-nav-actions .secondary-button { font-size: 8px; }
   .sound-toggle, .lobby-nav-actions .guide-button { width: 30px; height: 30px; }
 }
+
+.foil-coin-icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.18em; flex-shrink: 0; }
+.foil-amount { display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.foil-balance { align-items: center; white-space: nowrap; }
+.result-stamps .foil-reward strong { display: inline-flex; }
+.gacha-result:empty { display: none; }
+
+.wardrobe-fullscreen {
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh;
+  max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: #f6ecd6;
+  background: #1c2b24;
+}
+.wardrobe-fullscreen[open] { display: block; }
+html:has(.wardrobe-fullscreen[open]) { overflow: hidden; }
+.wardrobe-shell {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%; height: 100%; min-height: 0; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 43%, #47634c 0, #263d30 43%, #192a22 82%);
+}
+.wardrobe-header {
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 12px max(18px, env(safe-area-inset-left));
+  border-bottom: 1px solid #b99a595e; background: #1b2c23e8;
+}
+.wardrobe-heading, .wardrobe-pets { display: flex; align-items: center; gap: 9px; }
+.wardrobe-heading { flex: 1; flex-wrap: wrap; }
+.wardrobe-heading h2 { margin: 0; color: #f8ebcf; font-size: clamp(19px, 3vw, 30px); }
+.wardrobe-count { padding: 5px 10px; border: 1px solid #b79654; border-radius: 99px; color: #f2d795; font-size: 12px; white-space: nowrap; }
+.wardrobe-pets { margin: 0; padding: 0; overflow: visible; }
+.wardrobe-pets .pet-switch-tab { min-height: 38px; padding: 6px 12px; border-radius: 5px; }
+.wardrobe-close {
+  display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px;
+  border: 1px solid #c5a059; border-radius: 50%; color: #f5d995; background: #263a2c;
+}
+.wardrobe-stage-area {
+  display: grid; place-items: center; min-height: 0; overflow: hidden; container-type: size;
+  background: radial-gradient(ellipse at center, #d4b77719, transparent 65%);
+}
+.wardrobe-doll-stage {
+  width: min(86vw, 65dvh); width: min(86cqw, 86cqh); aspect-ratio: 1;
+  position: relative; border-radius: 0; background: none;
+}
+.wardrobe-controls {
+  padding: 12px max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: #192a22f5; border-top: 1px solid #b99a596e;
+}
+.wardrobe-status {
+  margin: 0 0 9px; padding: 7px 12px; border: 1px solid #9e8a52; border-radius: 5px;
+  color: #d7dfbd; background: #344638; font-size: 13px; text-align: center;
+}
+.wardrobe-status.has-preview { color: #ffe8ae; border-color: #d3a451; background: #643b28; }
+.wardrobe-control-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.wardrobe-control-row .scale-slider-wrap { width: min(370px, 40%); margin: 0; color: #f1dfb7; font-size: 12px; white-space: nowrap; }
+.wardrobe-control-row .wardrobe-item-actions { width: auto; }
+.wardrobe-control-row .wardrobe-item-actions button, .wardrobe-control-row > button { min-height: 42px; padding: 8px 14px; font-size: 13px; white-space: nowrap; }
+.wardrobe-control-row .secondary-button { background: #f4e9d1; }
+.wardrobe-control-row .primary-button { background: #8c2d2d; color: #fff3de; }
+.wardrobe-shell.drawer-open { grid-template-rows: auto minmax(0, 1fr) 48dvh; }
+.wardrobe-shell.drawer-open .wardrobe-controls { display: none; }
+.wardrobe-drawer {
+  display: flex; flex-direction: column; min-height: 0; padding: 12px max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border: 1px solid #c5a059; border-radius: 16px 16px 0 0; background: #f4efe6; color: #463621;
+  box-shadow: 0 -8px 28px #101d1870; z-index: 2; animation: drawer-rise .22s ease-out;
+}
+.wardrobe-drawer[hidden], .wardrobe-shell [hidden] { display: none !important; }
+@keyframes drawer-rise { from { transform: translateY(20px); opacity: .7; } to { transform: translateY(0); opacity: 1; } }
+.wardrobe-drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid #cbb991; }
+.wardrobe-drawer-header .season-tabs { margin: 0; padding: 0; overflow: visible; gap: 5px; }
+.wardrobe-drawer-header .season-tab, .wardrobe-drawer-header > button { min-height: 36px; padding: 5px 12px; font-size: 12px; white-space: nowrap; }
+.wardrobe-drawer .accessory-catalog {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
+  max-height: none; min-height: 0; overflow: auto; padding: 10px 2px; align-content: start;
+}
+.wardrobe-drawer .accessory-tile {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto;
+  align-content: start; gap: 4px; min-width: 0; min-height: 0; padding: 6px; text-align: center;
+}
+.wardrobe-drawer .accessory-thumb { display: grid; width: 100%; height: auto; aspect-ratio: 1; overflow: hidden; place-items: center; }
+.wardrobe-drawer .accessory-thumb img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+.wardrobe-drawer .accessory-tile-name { min-height: 0; font-size: 12px; line-height: 1.45; text-wrap: balance; }
+.accessory-badge { position: absolute; top: 5px; right: 5px; padding: 3px 6px; border-radius: 4px; font-size: 10px; line-height: 1.3; }
+.accessory-tile.owned { opacity: 1; filter: none; }
+.accessory-tile.owned .accessory-badge { color: #4a3515; background: #e9c575; border: 1px solid #987127; }
+.wardrobe-drawer .accessory-tile.locked { opacity: .72; filter: saturate(.75); }
+.accessory-tile.locked .accessory-badge { color: #f7ead1; background: #394035; border: 1px solid #65705d; }
+.accessory-tile.locked .accessory-tile-state { justify-self: center; padding: 2px 8px; border: 1px dashed #8e7952; border-radius: 99px; }
+
+.gacha-reveal { position: fixed; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 16px; border: 0; background: transparent; overflow: auto; }
+.gacha-reveal[open] { display: grid; place-items: center; }
+.gacha-reveal::backdrop { background: #08120dd9; backdrop-filter: blur(3px); }
+.gacha-reveal-content { width: min(440px, 100%); padding: 14px; border: 2px solid #c5a059; outline: 1px solid #876a35; outline-offset: 4px; background: #f4efe6; }
+.gacha-reveal .gacha-opening { min-height: 230px; align-content: center; }
+.gacha-reveal .opening-chest { width: 160px; height: 150px; }
+.gacha-reveal .gacha-prize { min-height: 260px; padding: 18px 12px; }
+.gacha-reveal .gacha-prize img { width: min(220px, 65vw); height: 165px; }
+.gacha-reveal .gacha-prize h2 { margin: 0; font-size: 21px; text-align: center; }
+.prize-slot { padding: 3px 9px; border: 1px solid #b49a62; border-radius: 99px; color: #644b26; font-size: 12px; }
+.reveal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.reveal-actions button { min-height: 42px; padding: 8px 12px; }
+.prize-refund { color: #78551c; font-weight: 700; }
+@media (max-width: 640px) {
+  .wardrobe-header { gap: 6px; padding: max(8px, env(safe-area-inset-top)) 9px 8px; }
+  .wardrobe-heading { gap: 3px; }
+  .wardrobe-heading h2 { font-size: 17px; }
+  .wardrobe-count { padding: 3px 6px; font-size: 10px; }
+  .wardrobe-pets { gap: 4px; }
+  .wardrobe-pets .pet-switch-tab { min-height: 34px; padding: 5px 7px; font-size: 12px; }
+  .wardrobe-close { width: 32px; height: 32px; flex-basis: 32px; }
+  .wardrobe-controls { padding: 8px 10px max(9px, env(safe-area-inset-bottom)); }
+  .wardrobe-status { margin-bottom: 6px; padding: 6px; font-size: 11px; }
+  .wardrobe-control-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  .wardrobe-control-row .scale-slider-wrap { grid-column: 1 / -1; width: 100%; font-size: 11px; }
+  .wardrobe-control-row .wardrobe-item-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+  .wardrobe-control-row .wardrobe-item-actions button, .wardrobe-control-row > button { min-height: 36px; padding: 5px 8px; font-size: 11px; }
+  .wardrobe-shell.drawer-open { grid-template-rows: auto minmax(0, 1fr) 50dvh; }
+  .wardrobe-drawer { padding: 8px 9px max(8px, env(safe-area-inset-bottom)); }
+  .wardrobe-drawer-header .season-tab, .wardrobe-drawer-header > button { min-height: 32px; padding: 4px 7px; font-size: 11px; }
+  .wardrobe-drawer .accessory-catalog { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding-top: 7px; }
+  .wardrobe-drawer .accessory-tile { padding: 4px; }
+  .wardrobe-drawer .accessory-tile-name { font-size: 10px; }
+  .accessory-badge { top: 3px; right: 3px; padding: 2px 3px; font-size: 9px; }
+  .gacha-options { grid-template-columns: 1fr; }
+  .gacha-options article { grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 9px; align-items: center; }
+  .gacha-options article .gacha-mark { grid-column: 1; grid-row: 1; }
+  .gacha-options article > div { grid-column: 2; grid-row: 1; }
+  .gacha-options article button { grid-column: 1 / -1; grid-row: 2; width: 100%; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wardrobe-drawer { animation: none; }
+}

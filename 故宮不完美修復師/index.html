@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261218-1">
+  <link rel="stylesheet" href="./style.css?v=20261219-1">
 </head>
 <body>
   <div class="page-shell">
     <header class="topbar">
-      <div class="topbar-left"><a class="brand" href="#home" aria-label="回到修復室首頁" data-route="home"><span class="brand-mark" aria-hidden="true">宮</span><span>故宮不完美修復師</span></a><span class="foil-balance lobby-balance" id="hallFoilBalance">鎏金箔 0</span></div>
+      <div class="topbar-left"><a class="brand" href="#home" aria-label="回到修復室首頁" data-route="home"><span class="brand-mark" aria-hidden="true">宮</span><span>故宮不完美修復師</span></a><span class="foil-balance" id="hallFoilBalance">鎏金箔 0</span></div>
       <div class="topbar-right"><div class="hall-top-actions lobby-nav-actions"><button id="journeyButton" class="secondary-button" type="button" hidden>修復旅程總結</button><button id="guideButton" class="guide-button" type="button" aria-label="開啟修復指南" aria-haspopup="dialog">!</button></div><button id="soundToggle" class="guide-button sound-toggle" type="button" aria-label="關閉音效" aria-pressed="true" title="關閉音效"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-muted-slash" d="m15 9 6 6m0-6-6 6"/></svg></button></div>
     </header>
 
@@ -217,8 +217,16 @@
   <dialog class="modal wide-modal" id="gachaModal" aria-labelledby="gachaTitle">
     <div class="modal-content ornate-frame"><p class="eyebrow">TREASURE CASE</p><div class="modal-title-row"><h2 id="gachaTitle">多寶格</h2><button id="gachaGuideButton" class="guide-button guide-button-dark" type="button" aria-label="多寶格說明">!</button><button class="modal-close gacha-inline-close" type="button" data-close="gachaModal" aria-label="關閉多寶格">×</button></div><div id="gachaContent"></div></div>
   </dialog>
-  <dialog class="modal wide-modal wardrobe-modal" id="wardrobeModal" aria-labelledby="wardrobeTitle">
-    <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="wardrobeModal" aria-label="關閉靈獸更衣室">×</button><p class="eyebrow">SPIRIT WARDROBE</p><h2 id="wardrobeTitle">靈獸更衣室</h2><div id="wardrobeContent"></div></div>
+  <dialog class="wardrobe-modal wardrobe-fullscreen" id="wardrobeModal" aria-labelledby="wardrobeTitle">
+    <div class="wardrobe-shell" id="wardrobeContent">
+      <header class="wardrobe-header"><div class="wardrobe-heading"><h2 id="wardrobeTitle">靈獸更衣室</h2><span id="wardrobeCount" class="wardrobe-count"></span></div><div class="wardrobe-pets" id="wardrobePets"></div><button class="wardrobe-close" type="button" data-close="wardrobeModal" aria-label="關閉靈獸更衣室">✕</button></header>
+      <div class="wardrobe-stage-area" id="wardrobeStageArea"><div class="wardrobe-doll-stage" id="wardrobeDoll" aria-label="可拖曳調整配件位置"></div></div>
+      <section class="wardrobe-controls" aria-label="穿搭微調"><p id="wardrobeStatus" class="wardrobe-status" aria-live="polite"></p><div class="wardrobe-control-row"><label class="scale-slider-wrap" for="wardrobeScale">大小微調<input id="wardrobeScale" type="range" min="10" max="85" step="1"><output id="wardrobeScaleOutput"></output></label><div class="wardrobe-item-actions"><button id="wardrobeRemoveButton" class="secondary-button" type="button">卸下</button><button id="wardrobeResetLayoutButton" class="secondary-button" type="button">恢復預設</button><button id="wardrobeFindButton" class="primary-button" type="button" hidden>前往多寶格取得 →</button></div><button id="wardrobeDrawerOpen" class="primary-button" type="button" aria-expanded="false" aria-controls="wardrobeDrawer">開啟飾品箱</button></div></section>
+      <section class="wardrobe-drawer" id="wardrobeDrawer" aria-label="飾品箱" hidden><div class="wardrobe-drawer-header"><div class="season-tabs" id="wardrobeSeasons" role="tablist" aria-label="配件櫥窗"></div><button id="wardrobeDrawerClose" class="secondary-button" type="button">收起微調</button></div><div class="accessory-catalog" id="wardrobeCatalog" aria-label="配件圖鑑"></div></section>
+    </div>
+  </dialog>
+  <dialog class="gacha-reveal" id="gachaRevealModal" aria-label="開匣結果">
+    <div class="gacha-reveal-content" id="gachaRevealContent" aria-live="polite"></div>
   </dialog>
   <dialog class="modal" id="messageModal" aria-labelledby="messageTitle">
     <div class="modal-content ornate-frame"><button class="modal-close" type="button" data-close="messageModal" aria-label="關閉">×</button><p class="eyebrow">PALACE NOTE</p><h2 id="messageTitle">宮中小箋</h2><div id="messageBody" class="message-body"></div><div class="modal-actions"><button class="primary-button" type="button" data-close="messageModal">收下這封信</button></div></div>
@@ -233,6 +241,6 @@
     </div></div>
   </dialog>
 
-  <script src="./app.js?v=20261218-2" defer></script>
+  <script src="./app.js?v=20261219-1" defer></script>
 </body>
 </html>
