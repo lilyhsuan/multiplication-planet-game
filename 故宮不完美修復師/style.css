@@ -980,7 +980,7 @@ html:has(.wardrobe-fullscreen[open]) { overflow: hidden; }
 .wardrobe-control-row .wardrobe-item-actions button, .wardrobe-control-row > button { min-height: 42px; padding: 8px 14px; font-size: 13px; white-space: nowrap; }
 .wardrobe-control-row .secondary-button { background: #f4e9d1; }
 .wardrobe-control-row .primary-button { background: #8c2d2d; color: #fff3de; }
-.wardrobe-shell.drawer-open { grid-template-rows: auto minmax(0, 1fr) 48dvh; }
+.wardrobe-shell.drawer-open { grid-template-rows: auto minmax(0, 1fr) 44dvh; }
 .wardrobe-shell.drawer-open .wardrobe-controls { display: none; }
 .wardrobe-drawer {
   display: flex; flex-direction: column; min-height: 0; padding: 12px max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -993,22 +993,36 @@ html:has(.wardrobe-fullscreen[open]) { overflow: hidden; }
 .wardrobe-drawer-header .season-tabs { margin: 0; padding: 0; overflow: visible; gap: 5px; }
 .wardrobe-drawer-header .season-tab, .wardrobe-drawer-header > button { min-height: 36px; padding: 5px 12px; font-size: 12px; white-space: nowrap; }
 .wardrobe-drawer .accessory-catalog {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
-  max-height: none; min-height: 0; overflow: auto; padding: 10px 2px; align-content: start;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 132px));
+  justify-content: start; align-content: start; align-items: start; grid-auto-rows: max-content;
+  gap: 10px; flex: 1; min-height: 0; max-height: none; overflow-y: auto; overflow-x: hidden; padding: 10px 2px;
 }
 .wardrobe-drawer .accessory-tile {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto;
-  align-content: start; gap: 4px; min-width: 0; min-height: 0; padding: 6px; text-align: center;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  gap: 0; min-width: 0; min-height: 0; height: auto; padding: 24px 8px 8px; text-align: center;
 }
-.wardrobe-drawer .accessory-thumb { display: grid; width: 100%; height: auto; aspect-ratio: 1; overflow: hidden; place-items: center; }
-.wardrobe-drawer .accessory-thumb img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
-.wardrobe-drawer .accessory-tile-name { min-height: 0; font-size: 12px; line-height: 1.45; text-wrap: balance; }
-.accessory-badge { position: absolute; top: 5px; right: 5px; padding: 3px 6px; border-radius: 4px; font-size: 10px; line-height: 1.3; }
+.wardrobe-drawer .accessory-thumb {
+  display: grid; place-items: center; width: 72px; height: 72px; aspect-ratio: 1;
+  flex-shrink: 0; overflow: hidden;
+}
+.wardrobe-drawer .accessory-thumb img {
+  display: block; position: static; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain;
+}
+.wardrobe-drawer .accessory-tile-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  align-self: center; width: 100%; min-height: 2.6em; margin-top: 6px;
+  font-size: 12px; line-height: 1.3; text-align: center; color: #22201e; text-wrap: balance;
+}
+.wardrobe-drawer .accessory-badge { position: absolute; top: 5px; right: 5px; padding: 3px 6px; border-radius: 4px; font-size: 10px; line-height: 1.3; }
+.wardrobe-drawer .accessory-tile-state {
+  display: inline-block; min-height: 0; margin-top: 4px; padding: 2px 8px;
+  border: 1px solid #b6a47d; border-radius: 99px; font-size: 10px; line-height: 1.3; white-space: nowrap;
+}
 .accessory-tile.owned { opacity: 1; filter: none; }
 .accessory-tile.owned .accessory-badge { color: #4a3515; background: #e9c575; border: 1px solid #987127; }
 .wardrobe-drawer .accessory-tile.locked { opacity: .72; filter: saturate(.75); }
 .accessory-tile.locked .accessory-badge { color: #f7ead1; background: #394035; border: 1px solid #65705d; }
-.accessory-tile.locked .accessory-tile-state { justify-self: center; padding: 2px 8px; border: 1px dashed #8e7952; border-radius: 99px; }
+.wardrobe-drawer .accessory-tile.locked .accessory-tile-state { border-style: dashed; }
 
 .gacha-reveal { position: fixed; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 16px; border: 0; background: transparent; overflow: auto; }
 .gacha-reveal[open] { display: grid; place-items: center; }
@@ -1037,13 +1051,14 @@ html:has(.wardrobe-fullscreen[open]) { overflow: hidden; }
   .wardrobe-control-row .scale-slider-wrap { grid-column: 1 / -1; width: 100%; font-size: 11px; }
   .wardrobe-control-row .wardrobe-item-actions { display: flex; flex-wrap: wrap; gap: 4px; }
   .wardrobe-control-row .wardrobe-item-actions button, .wardrobe-control-row > button { min-height: 36px; padding: 5px 8px; font-size: 11px; }
-  .wardrobe-shell.drawer-open { grid-template-rows: auto minmax(0, 1fr) 50dvh; }
+  .wardrobe-shell.drawer-open { grid-template-rows: auto minmax(0, 1fr) 44dvh; }
   .wardrobe-drawer { padding: 8px 9px max(8px, env(safe-area-inset-bottom)); }
   .wardrobe-drawer-header .season-tab, .wardrobe-drawer-header > button { min-height: 32px; padding: 4px 7px; font-size: 11px; }
-  .wardrobe-drawer .accessory-catalog { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding-top: 7px; }
-  .wardrobe-drawer .accessory-tile { padding: 4px; }
-  .wardrobe-drawer .accessory-tile-name { font-size: 10px; }
-  .accessory-badge { top: 3px; right: 3px; padding: 2px 3px; font-size: 9px; }
+  .wardrobe-drawer .accessory-catalog { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 7px; }
+  .wardrobe-drawer .accessory-tile { padding: 24px 8px 8px; }
+  .wardrobe-drawer .accessory-thumb { width: 64px; height: 64px; }
+  .wardrobe-drawer .accessory-tile-name { font-size: 12px; }
+  .wardrobe-drawer .accessory-badge { top: 5px; right: 5px; padding: 2px 3px; font-size: 10px; }
   .gacha-options { grid-template-columns: 1fr; }
   .gacha-options article { grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 9px; align-items: center; }
   .gacha-options article .gacha-mark { grid-column: 1; grid-row: 1; }

@@ -315,20 +315,6 @@ function trimTransparentCanvas(source, padding = 6) {
   out.getContext("2d").drawImage(source, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
   return out;
 }
-function processAccessoryCell(image, cell) {
-  const x0 = Math.round(image.naturalWidth * (cell % 3) / 3), x1 = Math.round(image.naturalWidth * ((cell % 3) + 1) / 3);
-  const y0 = Math.round(image.naturalHeight * Math.floor(cell / 3) / 3), y1 = Math.round(image.naturalHeight * (Math.floor(cell / 3) + 1) / 3);
-  const canvas = document.createElement("canvas"); canvas.width = x1 - x0; canvas.height = y1 - y0;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(image, x0, y0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
-  const frame = ctx.getImageData(0, 0, canvas.width, canvas.height), d = frame.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i], g = d[i + 1], b = d[i + 2], hi = Math.max(r, g, b), lo = Math.min(r, g, b), neutral = hi - lo < 30;
-    if (r > 235 && g > 235 && b > 235) d[i + 3] = 0;
-    else if (neutral && hi > 205) d[i + 3] = Math.round(d[i + 3] * Math.max(0, Math.min(1, (235 - hi) / 30)));
-  }
-  ctx.putImageData(frame, 0, 0);
-  return trimTransparentCanvas(canvas, 5).toDataURL("image/png");
-}
 async function loadPetAssets() {
   if (app.petPromise) return app.petPromise;
   app.petPromise = Promise.all(Object.entries(PETS).map(async ([id, pet]) => {
@@ -343,9 +329,11 @@ async function loadCosmeticAssets() {
   app.cosmeticPromise = (async () => {
     await loadPetAssets();
     app.gachaBoxArt = encodeURI("./assets/gacha_box.png");
-    const sheets = await Promise.all([1, 3, 4].map(grid => loadImage(encodeURI(`./assets/acc_grid_${grid}.png`))));
-    const sheetIndex = { 1: 0, 3: 1, 4: 2 };
-    for (const item of ACCESSORY_ITEMS) app.accessoryArt.set(item.id, processAccessoryCell(sheets[sheetIndex[item.grid]], item.cell));
+    await Promise.all(ACCESSORY_ITEMS.map(async item => {
+      const path = encodeURI(`./assets/accessories/${item.id}.png`);
+      await loadImage(path);
+      app.accessoryArt.set(item.id, path);
+    }));
   })();
   return app.cosmeticPromise;
 }
@@ -756,7 +744,7 @@ function renderWardrobe() {
     return '<button type="button" class="accessory-tile ' + (owned ? 'owned' : 'locked') + (selected ? ' selected' : '') + '" data-accessory="' + item.id + '" aria-pressed="' + selected + '">' +
       '<span class="accessory-thumb"><img src="' + (app.accessoryArt.get(item.id) || '') + '" alt="" loading="lazy"></span>' +
       '<span class="accessory-badge">' + (owned ? equipped ? '穿戴中' : '已擁有' : '🔒 未擁有') + '</span>' +
-      '<span class="accessory-tile-name">' + item.name + '</span><span class="accessory-tile-state">' + (owned ? equipped ? '穿戴中' : '可穿戴' : '試穿預覽') + '</span></button>';
+      '<span class="accessory-tile-name">' + item.name + '</span><span class="accessory-tile-state">' + (owned ? equipped ? '穿戴中' : '已擁有' : '試穿預覽') + '</span></button>';
   }).join("");
   catalog.scrollTop = scroll;
   const stage = byId("wardrobeDoll");
